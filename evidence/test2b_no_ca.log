@@ -1,0 +1,35 @@
+﻿=== TEST 2b - System Trust Store (--ca-cert none) ===
+Server Args : --tls --rounds 1
+Client Args : --tls --ca-cert none --server-address 127.0.0.1:8080
+Client Exit : 1 (Expected: non-zero rejection)
+
+--- CLIENT STDOUT ---
+================================================================
+  Flower FL Client #0 | TLS: ENABLED
+  Server Address : 127.0.0.1:8080
+  Trusted CA     : NONE (OS System Trust Store)
+================================================================
+
+
+--- CLIENT STDERR ---
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_client() is deprecated.
+	Instead, use the `flower-supernode` CLI command to start a SuperNode as shown below:
+
+		$ flower-supernode --insecure --superlink='<IP>:<PORT>'
+
+	To view all available options, run:
+
+		$ flower-supernode --help
+
+	Using `start_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+[Client 0] CONNECTION REJECTED (gRPC/TLS Error)
+  Status Code : StatusCode.UNAVAILABLE
+  Details     : failed to connect to all addresses; last error: UNKNOWN: ipv4:127.0.0.1:8080: Tls handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate: OK
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+

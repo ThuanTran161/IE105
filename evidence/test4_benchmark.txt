@@ -1,0 +1,18 @@
+﻿============================================================
+  IE105 BENCHMARK SUMMARY: NO-TLS vs TLS (5 Rounds, 2 Clients)
+============================================================
+
+Label         Mode   Rounds Accuracy Elapsed(s)
+-----         ----   ------ -------- ----------
+No-TLS Run #1 NO-TLS      5 93.33%   4.2182    
+TLS Run #1    TLS         5 93.33%   4.0468    
+No-TLS Run #2 NO-TLS      5 93.33%   4.0082    
+TLS Run #2    TLS         5 93.33%   3.9952    
+No-TLS Run #3 NO-TLS      5 93.33%   3.9158    
+TLS Run #3    TLS         5 93.33%   3.8299    
+
+
+
+Average No-TLS Elapsed : 4.0474 s
+Average TLS    Elapsed : 3.9573 s
+TLS Overhead           : -90.1 ms (-2.23%)

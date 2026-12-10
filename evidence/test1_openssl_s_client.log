@@ -1,0 +1,71 @@
+﻿openssl.exe : Connecting to 127.0.0.1
+At D:\IE105\scripts\run_security_tests.ps1:209 char:26
++ ... ut = ("Q" | & $OpenSSL s_client -connect 127.0.0.1:8080 -servername l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Connecting to 127.0.0.1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+depth=1 C=VN, ST=HCM, L=ThuDuc, O=UIT-IE105, OU=InfoSec, CN=Flower-Root-CA
+verify return:1
+depth=0 C=VN, ST=HCM, L=ThuDuc, O=UIT-IE105, OU=FlowerServer, CN=localhost
+verify return:1
+CONNECTED(00000004)
+---
+Certificate chain
+ 0 s:C=VN, ST=HCM, L=ThuDuc, O=UIT-IE105, OU=FlowerServer, CN=localhost
+   i:C=VN, ST=HCM, L=ThuDuc, O=UIT-IE105, OU=InfoSec, CN=Flower-Root-CA
+   a:PKEY: rsaEncryption, 2048 (bit); sigalg: RSA-SHA256
+   v:NotBefore: Dec 10 14:43:01 2026 GMT; NotAfter: Dec 10 14:43:01 2027 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIE9zCCAt+gAwIBAgIUdveCmJayl1elQ/63/5ZaYttgdn0wDQYJKoZIhvcNAQEL
+BQAwazELMAkGA1UEBhMCVk4xDDAKBgNVBAgMA0hDTTEPMA0GA1UEBwwGVGh1RHVj
+MRIwEAYDVQQKDAlVSVQtSUUxMDUxEDAOBgNVBAsMB0luZm9TZWMxFzAVBgNVBAMM
+DkZsb3dlci1Sb290LUNBMB4XDTI2MTIxMDE0NDMwMVoXDTI3MTIxMDE0NDMwMVow
+azELMAkGA1UEBhMCVk4xDDAKBgNVBAgMA0hDTTEPMA0GA1UEBwwGVGh1RHVjMRIw
+EAYDVQQKDAlVSVQtSUUxMDUxFTATBgNVBAsMDEZsb3dlclNlcnZlcjESMBAGA1UE
+AwwJbG9jYWxob3N0MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu7/p
+nM9MREw8dscNoV9NReUpSnd//FZCcBCMSGQ430HvDPFJZ5Ymm76Z7BwtbJnsRA+r
+fjf/fiU2pZ3QGEW1FdiYp28OTv5oxXEiEQjNc2M6mL5waX6dTC3LQdMe+CnKIQ3Y
+GoMRbdYxEbxr2mu1UOFgkYA2vi1HOfeMaVe34i1lKnaLH1fN7ZJaPkiMk9JReuXS
+owcV3x+HzShmg38yUSqzFybdB1KaYG5X9kt3hCzrKbUfeILBBNvbQscaTXY+WRnj
+X+CBMsniVw9X7CpJv63xUZdL4Ut3qGw5gfoVBTU7iPfj4+r/qowLPAVwaybsTIxd
+Fv0PSdSd/pV67p2GIQIDAQABo4GSMIGPMB0GA1UdDgQWBBRRDRsVsVus0E/DqXVt
+gkHQEoNCvTAfBgNVHSMEGDAWgBSNPnHXrxknah4hVoDQbjT/ELiE1jAMBgNVHRMB
+Af8EAjAAMA4GA1UdDwEB/wQEAwIFoDATBgNVHSUEDDAKBggrBgEFBQcDATAaBgNV
+HREEEzARgglsb2NhbGhvc3SHBH8AAAEwDQYJKoZIhvcNAQELBQADggIBACMFfDhS
+6zxEhx+PeozakHtW7ohp0VrcqF1LSd8CUiijMQOktcV+IQ2e5jJPbIleG2pJl6CH
+igpsifo2LDTxExRiBISGDrGbLhfOxY2hzImXJ44NN5aYuWJwHnxe2aMQRxE/nqZC
+cmBsUmIsyLVuVgIcKrWy0cpfVAL7FnRqo2/ITEYGSoyoB45iSZ0SM3toFKhG8tne
+2quMShQN7p+TjGIXlKHxUBTP3GU8dj/M62gCYjq6lImd+04kfOLFWAwGoQ3Ugbij
+y+13H46bAL5xDcweRrf/4IQ6IdcLFU6eEla+Z3c4AcJxyMb0TEbLIXOHpxS7KY5k
+Z8BJFct2XJnholi/W/W6OP9ayIHDUzk2LsNHG/OymIChAp+D6T06EaeQLm3HK/mu
+hK0+MJlZSwPHjyWaXWP8+02A/taq5fZOvzHxyMjeIc6ULa4pSsTCxK4L0fGnqPsD
+0n9gaZdpYHbHs4oUpTbWNBu3wpcU0EU96sPe7j3WoLIVH6xu8ho4l9nCVBym/rY5
+d/qQByhqvFNcwQ7BTiJRdHWKLPzlj/uJMhq+K0zu/ssgKNA9dijD33CnvquoXdcE
+lwUiRCJAn9Nlp/xxZydSe5VC4M1BH2Uxgo1Af081aLZe3B8tSx2Rw7X6uA9nuMFa
+FkTU3zX/OCgN/Ahmc4b3wj/9WhrMH+nsJFKD
+-----END CERTIFICATE-----
+subject=C=VN, ST=HCM, L=ThuDuc, O=UIT-IE105, OU=FlowerServer, CN=localhost
+issuer=C=VN, ST=HCM, L=ThuDuc, O=UIT-IE105, OU=InfoSec, CN=Flower-Root-CA
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: RSA-PSS
+Server Temp Key: X25519, 253 bits
+---
+SSL handshake has read 1753 bytes and written 381 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_CHACHA20_POLY1305_SHA256
+Server public key is 2048 bit
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+100000000A000000:error:0A000126:SSL routines::unexpected eof while reading:ssl/record/rec_layer_s3.c:645:
+

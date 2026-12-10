@@ -1,0 +1,27 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Private keys, CSRs & OpenSSL serial state (NEVER commit private keys!)
+*.key
+*.srl
+*.csr
+
+# Temporary Office lock files & video build scratch
+~$*
+.demo_build_tmp/
+
+# Local Google Form upload staging bundle & blank template / internal planning draft
+NOP_BAI/
+Template_Do_An_Mon_Hoc_VN.docx
+quy_tr_nh_tri_n_khai_giao_ti_p_an_to_n_trong_flower_b_ng_openssl_agent_ready.md
+
+# IDE
+.idea/
+.vscode/
