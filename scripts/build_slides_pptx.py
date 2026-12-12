@@ -249,7 +249,7 @@ def build_slides() -> None:
     )
     add_textbox(
         s1, 0.78, 0.95, 7.8, 0.38,
-        "KHOA MẠNG MÁY TÍNH VÀ TRUYỀN THÔNG",
+        "KHOA KHOA HỌC VÀ KỸ THUẬT THÔNG TIN",
         font_size=12.5, color=RGBColor(0xCB, 0xD5, 0xE1),
     )
     add_rect(s1, 0.78, 1.48, 2.4, 0.05, TEAL)

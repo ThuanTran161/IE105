@@ -16,7 +16,7 @@ from .doc_helpers import (
 
 
 def append_chapter4(doc: docx.Document, fig_dir: Path, project_root: Path) -> None:
-    add_heading(doc, "Chương IV. TRIỂN KHAI HỆ THỐNG VÀ THỰC NGHIỆM ĐÁNH GIÁ", level=1, page_break_before=True)
+    add_heading(doc, "CHƯƠNG IV. TRIỂN KHAI HỆ THỐNG VÀ THỰC NGHIỆM ĐÁNH GIÁ", level=1, page_break_before=True)
     add_body_p(
         doc,
         "Chương IV trình bày chi tiết quá trình hiện thực hóa kiến trúc đã thiết kế tại Chương III, từ việc cấu hình môi trường thực nghiệm, xây dựng kịch bản tự động hóa hạ tầng PKI bằng OpenSSL 3.2.1, lập trình ứng dụng Flower Server/Client hỗ trợ song song chế độ No-TLS và TLS 1.3, cho tới toàn bộ kết quả định tính và định lượng thu được từ chuỗi 4 nhóm thực nghiệm (7 kịch bản kiểm thử). Mọi dữ liệu, gói tin và con số phân tích trong chương này đều được trích xuất trực tiếp từ các tệp nhật ký (logs) và bản ghi mạng (.pcapng) thực thi trên máy thực nghiệm của Nhóm 10.",

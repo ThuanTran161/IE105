@@ -58,7 +58,7 @@ def append_chapter5_and_appendices(doc: docx.Document, fig_dir: Path, project_ro
     # =========================================================================
     # CHƯƠNG V. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
     # =========================================================================
-    add_heading(doc, "Chương V. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", level=1, page_break_before=True)
+    add_heading(doc, "CHƯƠNG V. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", level=1, page_break_before=True)
 
     add_heading(doc, "1. Tổng kết các kết quả đạt được", level=2)
     add_body_p(

@@ -16,7 +16,7 @@ from .doc_helpers import (
 
 
 def append_chapter2(doc: docx.Document, fig_dir: Path) -> None:
-    add_heading(doc, "Chương II. CƠ SỞ LÝ THUYẾT MẬT MÃ HỌC VÀ BẢO MẬT KÊNH TRUYỀN", level=1, page_break_before=True)
+    add_heading(doc, "CHƯƠNG II. CƠ SỞ LÝ THUYẾT MẬT MÃ HỌC VÀ BẢO MẬT KÊNH TRUYỀN", level=1, page_break_before=True)
     add_body_p(
         doc,
         "Hiệu quả bảo vệ của giao thức TLS không đến từ một thuật toán đơn lẻ mà là sự kết hợp hài hòa theo kiến trúc lai (Hybrid Cryptosystem) giữa bốn trụ cột mật mã học hiện đại: mật mã khóa bất đối xứng dùng cho chữ ký số và xác thực, trao đổi khóa tạm thời trên đường cong Elliptic bảo đảm tính bí mật hoàn hảo về phía trước, mật mã đối xứng có xác thực (AEAD) tốc độ cao cho luồng dữ liệu lớn, và hàm băm mật mã kèm cơ chế dẫn xuất khóa HKDF. Chương này trình bày có hệ thống cơ sở toán học, cấu trúc hạ tầng khóa công khai PKI theo chuẩn X.509v3 (RFC 5280) và cơ chế vận hành chi tiết của giao thức TLS 1.3 (RFC 8446) trong hệ sinh thái gRPC/OpenSSL.",
@@ -30,13 +30,14 @@ def append_chapter2(doc: docx.Document, fig_dir: Path) -> None:
     add_heading(doc, "1.1. Mật mã khóa bất đối xứng RSA và lược đồ chữ ký số RSA-PSS", level=3)
     add_body_p(
         doc,
-        "RSA là hệ mật khóa bất đối xứng phổ biến nhất trong hạ tầng PKI hiện hành, dựa trên độ khó tính toán của bài toán phân tích thừa số nguyên tố lớn (Integer Factorization Problem). Quá trình sinh cặp khóa RSA bắt đầu bằng việc chọn hai số nguyên tố lớn ngẫu nhiên bí mật p, q có cùng độ dài bit, tính mô-đun n = p · q và hàm Euler φ(n) = (p − 1)(q − 1). Số mũ công khai e thường được cố định là số nguyên tố Fermat e = 65537 (= 2¹⁶ + 1) để tối ưu tốc độ xác minh chữ ký; số mũ bí mật d được tính là nghịch đảo mô-đun của e theo φ(n).",
+        "RSA là hệ mật khóa bất đối xứng phổ biến nhất trong hạ tầng PKI hiện hành, dựa trên độ khó tính toán của bài toán phân tích thừa số nguyên tố lớn (Integer Factorization Problem). Quá trình sinh cặp khóa RSA bắt đầu bằng việc chọn hai số nguyên tố lớn ngẫu nhiên bí mật p, q có cùng độ dài bit, tính mô-đun n = p · q và hàm Euler φ(n) = (p − 1)(q − 1). Số mũ công khai e thường được cố định là số nguyên tố Fermat e = 65537 (= 2^{16} + 1) để tối ưu tốc độ xác minh chữ ký; số mũ bí mật d được tính là nghịch đảo mô-đun của e theo φ(n).",
+        parse_sub_sup=True,
     )
     add_formula_box(
         doc,
         [
-            "n = p · q,    φ(n) = (p − 1)(q − 1),    d ≡ e⁻¹  (mod φ(n))",
-            "Chữ ký số:  s = (Pad(H(m)))ᵈ mod n   |   Xác minh:  Pad(H(m)) ≟ sᵉ mod n",
+            "n = p · q,    φ(n) = (p − 1)(q − 1),    d ≡ e^{−1}  (mod φ(n))",
+            "Chữ ký số:  s = (Pad(H(m)))^{d} mod n   |   Xác minh:  Pad(H(m)) ≟ s^{e} mod n",
         ],
         note="Công thức (2.1): Quan hệ khóa công khai (n, e), khóa bí mật d và cơ chế ký/xác minh RSA.",
     )
@@ -52,13 +53,14 @@ def append_chapter2(doc: docx.Document, fig_dir: Path) -> None:
     add_heading(doc, "1.2. Trao đổi khóa Elliptic Curve X25519 (ECDHE) và tính chất PFS", level=3)
     add_body_p(
         doc,
-        "Trong TLS 1.3, mọi quá trình thỏa thuận bí mật chung (Shared Secret) đều bắt buộc sử dụng giao thức trao đổi khóa tạm thời Diffie-Hellman (Ephemeral Diffie-Hellman — ECDHE hoặc FFDHE). Thuật toán được ưu tiên hàng đầu trong cả OpenSSL 3.2.1 lẫn BoringSSL (gRPC) hiện nay là X25519 (RFC 7748), hoạt động trên đường cong Montgomery Curve25519 định nghĩa trên trường hữu hạn nguyên tố F_p với p = 2²⁵⁵ − 19.",
+        "Trong TLS 1.3, mọi quá trình thỏa thuận bí mật chung (Shared Secret) đều bắt buộc sử dụng giao thức trao đổi khóa tạm thời Diffie-Hellman (Ephemeral Diffie-Hellman — ECDHE hoặc FFDHE). Thuật toán được ưu tiên hàng đầu trong cả OpenSSL 3.2.1 lẫn BoringSSL (gRPC) hiện nay là X25519 (RFC 7748), hoạt động trên đường cong Montgomery Curve25519 định nghĩa trên trường hữu hạn nguyên tố F_{p} với p = 2^{255} − 19.",
+        parse_sub_sup=True,
     )
     add_formula_box(
         doc,
         [
-            "Curve25519:  y² = x³ + 486662·x² + x   (mod 2²⁵⁵ − 19),   điểm cơ sở G có x(G) = 9",
-            "Client sinh a ∈ [0, 2²⁵⁵), gửi A = a·G   |   Server sinh b ∈ [0, 2²⁵⁵), gửi B = b·G",
+            "Curve25519:  y^{2} = x^{3} + 486662·x^{2} + x   (mod 2^{255} − 19),   điểm cơ sở G có x(G) = 9",
+            "Client sinh a ∈ [0, 2^{255}), gửi A = a·G   |   Server sinh b ∈ [0, 2^{255}), gửi B = b·G",
             "Bí mật chung (Shared Secret):   S = a·B = b·A = (a·b)·G",
         ],
         note="Công thức (2.2): Giao thức trao đổi khóa tạm thời X25519 trên đường cong Curve25519 (độ dài khóa 253 bit hiệu dụng).",
@@ -80,8 +82,8 @@ def append_chapter2(doc: docx.Document, fig_dir: Path) -> None:
     add_formula_box(
         doc,
         [
-            "(C, Tag) = AEAD_Enc(K, Nonce, Plaintext, AAD)",
-            "Plaintext hoặc ⊥ (BAD_RECORD_MAC) = AEAD_Dec(K, Nonce, C, Tag, AAD)",
+            "(C, Tag) = AEAD_{Enc}(K, Nonce, Plaintext, AAD)",
+            "Plaintext hoặc ⊥ (BAD_RECORD_MAC) = AEAD_{Dec}(K, Nonce, C, Tag, AAD)",
         ],
         note="Công thức (2.3): Giao diện toán học của sơ đồ AEAD với khóa K, số dùng một lần Nonce và dữ liệu liên kết AAD.",
     )
@@ -108,7 +110,8 @@ def append_chapter2(doc: docx.Document, fig_dir: Path) -> None:
     add_heading(doc, "1.4. Hàm băm SHA-256 và Lịch trình dẫn xuất khóa HKDF trong TLS 1.3", level=3)
     add_body_p(
         doc,
-        "Hàm băm mật mã SHA-256 (thuộc họ SHA-2, chuẩn FIPS 180-4) ánh xạ thông điệp độ dài tùy ý thành chuỗi tóm tắt cố định 256 bit (32 byte) thỏa mãn ba tính chất: kháng tiền ảnh (preimage resistance), kháng tiền ảnh bậc hai và kháng đụng độ (collision resistance, độ phức tạp tấn công sinh nhật 2¹²⁸). Trong hệ thống Flower-TLS, SHA-256 đóng ba vai trò then chốt: (1) băm nội dung TBS (To-Be-Signed) của chứng chỉ X.509v3 trước khi CA ký; (2) tính Transcript-Hash tích lũy toàn bộ các thông điệp bắt tay để chống tấn công hạ cấp giao thức; và (3) làm hàm băm nền cho cơ chế HKDF (RFC 5869).",
+        "Hàm băm mật mã SHA-256 (thuộc họ SHA-2, chuẩn FIPS 180-4) ánh xạ thông điệp độ dài tùy ý thành chuỗi tóm tắt cố định 256 bit (32 byte) thỏa mãn ba tính chất: kháng tiền ảnh (preimage resistance), kháng tiền ảnh bậc hai và kháng đụng độ (collision resistance, độ phức tạp tấn công sinh nhật 2^{128}). Trong hệ thống Flower-TLS, SHA-256 đóng ba vai trò then chốt: (1) băm nội dung TBS (To-Be-Signed) của chứng chỉ X.509v3 trước khi CA ký; (2) tính Transcript-Hash tích lũy toàn bộ các thông điệp bắt tay để chống tấn công hạ cấp giao thức; và (3) làm hàm băm nền cho cơ chế HKDF (RFC 5869).",
+        parse_sub_sup=True,
     )
     add_body_p(
         doc,

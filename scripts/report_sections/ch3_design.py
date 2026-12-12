@@ -15,7 +15,7 @@ from .doc_helpers import (
 
 
 def append_chapter3(doc: docx.Document, fig_dir: Path) -> None:
-    add_heading(doc, "Chương III. THIẾT KẾ HỆ THỐNG GIAO TIẾP AN TOÀN CHO FLOWER", level=1, page_break_before=True)
+    add_heading(doc, "CHƯƠNG III. THIẾT KẾ HỆ THỐNG GIAO TIẾP AN TOÀN CHO FLOWER", level=1, page_break_before=True)
     add_body_p(
         doc,
         "Dựa trên mô hình mối đe dọa STRIDE phân tích tại Chương I và nền tảng mật mã học PKI/TLS 1.3 ở Chương II, Chương III trình bày thiết kế kỹ thuật hoàn chỉnh cho hệ thống Học liên kết an toàn sử dụng framework Flower và bộ công cụ OpenSSL 3.2.1. Các quyết định thiết kế tập trung vào bốn mục tiêu: (1) kiến trúc mô-đun sạch sẽ cho phép chuyển đổi đối chứng tức thời giữa chế độ No-TLS (Baseline) và TLS 1.3 trên cùng một mã nguồn; (2) hạ tầng PKI tự ký tuân thủ nghiêm ngặt chuẩn X.509v3 kèm các chứng chỉ âm tính để kiểm thử toàn diện; (3) kịch bản học liên kết xác định (deterministic) trên dữ liệu Iris giúp định lượng chính xác ảnh hưởng của TLS lên độ hội tụ mô hình; và (4) bộ 7 kịch bản kiểm thử tự động bao phủ cả khía cạnh xác thực, giải phẫu gói tin mạng lẫn đo hiệu năng.",

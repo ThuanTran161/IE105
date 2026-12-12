@@ -14,7 +14,7 @@ from .doc_helpers import (
 
 
 def append_chapter1(doc: docx.Document) -> None:
-    add_heading(doc, "Chương I. TỔNG QUAN VÀ MÔ HÌNH MỐI ĐE DỌA", level=1, page_break_before=True)
+    add_heading(doc, "CHƯƠNG I. TỔNG QUAN VÀ MÔ HÌNH MỐI ĐE DỌA", level=1, page_break_before=True)
 
     # 1. Đặt vấn đề và Lý do chọn đề tài
     add_heading(doc, "1. Đặt vấn đề và Lý do chọn đề tài", level=2)
@@ -97,13 +97,14 @@ def append_chapter1(doc: docx.Document) -> None:
     )
     add_body_p(
         doc,
-        "Về mặt toán học, xét một hệ thống HFL gồm K máy khách (trong thực nghiệm đồ án K = 2), mỗi máy khách k sở hữu tập dữ liệu cục bộ D_k với kích thước n_k = |D_k| và tổng số mẫu huấn luyện toàn hệ thống là n = Σ n_k. Mục tiêu của Học liên kết là tìm vector tham số mô hình toàn cục w nhằm cực tiểu hóa hàm mất mát trung bình có trọng số:",
+        "Về mặt toán học, xét một hệ thống HFL gồm K máy khách (trong thực nghiệm đồ án K = 2), mỗi máy khách k sở hữu tập dữ liệu cục bộ D_{k} với kích thước n_{k} = |D_{k}| và tổng số mẫu huấn luyện toàn hệ thống là n = ∑ n_{k}. Mục tiêu của Học liên kết là tìm vector tham số mô hình toàn cục w nhằm cực tiểu hóa hàm mất mát trung bình có trọng số:",
+        parse_sub_sup=True,
     )
     add_formula_box(
         doc,
         [
-            "min_w  F(w)  =  Σ_{k=1..K}  (n_k / n) · F_k(w)",
-            "w^{(t+1)}  =  Σ_{k=1..K}  (n_k / n) · w_k^{(t+1)}",
+            "min_{w}  F(w)  =  ∑_{k=1}^{K}  (n_{k} / n) · F_{k}(w)",
+            "w^{(t+1)}  =  ∑_{k=1}^{K}  (n_{k} / n) · w_{k}^{(t+1)}",
         ],
         note="Công thức (1) & (2): Hàm mục tiêu toàn cục và quy tắc cập nhật trọng số của thuật toán Federated Averaging (FedAvg).",
     )
@@ -111,13 +112,14 @@ def append_chapter1(doc: docx.Document) -> None:
         doc,
         "Ở mỗi vòng giao tiếp toàn cục t (Global Round t = 1, 2, ..., T), quy trình huấn luyện FedAvg diễn ra tuần tự qua 4 pha trao đổi mạng bắt buộc:",
     )
-    add_bullet(doc, "Pha 1 — Phát tán mô hình (Broadcast / Configure Fit): ", "Flower Server chọn tập con các Client sẵn sàng và gửi xuống bộ tham số toàn cục hiện tại w^(t) cùng cấu hình huấn luyện (config).")
-    add_bullet(doc, "Pha 2 — Huấn luyện cục bộ (Local Training): ", "Mỗi Client k nạp w^(t) vào mô hình cục bộ và tối ưu trên tập dữ liệu riêng D_k để thu được bộ tham số mới w_k^(t+1), không hề chia sẻ bất kỳ bản ghi dữ liệu thô nào ra ngoài.")
-    add_bullet(doc, "Pha 3 — Tải lên cập nhật & Tổng hợp (Upload & Aggregation): ", "Mỗi Client gửi trả cặp (w_k^(t+1), n_k, metrics) qua kênh gRPC về Server. Server tính trung bình có trọng số theo Công thức (2) để tạo ra mô hình toàn cục mới w^(t+1).")
-    add_bullet(doc, "Pha 4 — Đánh giá phân tán (Distributed Evaluation): ", "Server phát tán w^(t+1) xuống các Client để tính hàm mất mát (Log Loss) và độ chính xác (Accuracy) trên tập kiểm thử, sau đó tổng hợp thành chỉ số toàn cục của vòng t.")
+    add_bullet(doc, "Pha 1 — Phát tán mô hình (Broadcast / Configure Fit): ", "Flower Server chọn tập con các Client sẵn sàng và gửi xuống bộ tham số toàn cục hiện tại w^{(t)} cùng cấu hình huấn luyện (config).", parse_sub_sup=True)
+    add_bullet(doc, "Pha 2 — Huấn luyện cục bộ (Local Training): ", "Mỗi Client k nạp w^{(t)} vào mô hình cục bộ và tối ưu trên tập dữ liệu riêng D_{k} để thu được bộ tham số mới w_{k}^{(t+1)}, không hề chia sẻ bất kỳ bản ghi dữ liệu thô nào ra ngoài.", parse_sub_sup=True)
+    add_bullet(doc, "Pha 3 — Tải lên cập nhật & Tổng hợp (Upload & Aggregation): ", "Mỗi Client gửi trả bộ (w_{k}^{(t+1)}, n_{k}, metrics) qua kênh gRPC về Server. Server tính trung bình có trọng số theo Công thức (2) để tạo ra mô hình toàn cục mới w^{(t+1)}.", parse_sub_sup=True)
+    add_bullet(doc, "Pha 4 — Đánh giá phân tán (Distributed Evaluation): ", "Server phát tán w^{(t+1)} xuống các Client để tính hàm mất mát (Log Loss) và độ chính xác (Accuracy) trên tập kiểm thử, sau đó tổng hợp thành chỉ số toàn cục của vòng t.", parse_sub_sup=True)
     add_body_p(
         doc,
-        "Từ quy trình 4 pha trên có thể thấy rõ bề mặt tấn công mạng (Network Attack Surface): ở Pha 1, Pha 3 và Pha 4, toàn bộ ma trận trọng số (coef_, intercept_), số lượng mẫu n_k và từ điển metrics đều đi qua mạng TCP/IP. Do đó, bảo vệ kênh truyền giữa Client và Server là lớp phòng thủ nền tảng không thể thiếu trước khi bàn tới các lớp bảo mật nâng cao hơn.",
+        "Từ quy trình 4 pha trên có thể thấy rõ bề mặt tấn công mạng (Network Attack Surface): ở Pha 1, Pha 3 và Pha 4, toàn bộ ma trận trọng số (coef_, intercept_), số lượng mẫu n_{k} và từ điển metrics đều đi qua mạng TCP/IP. Do đó, bảo vệ kênh truyền giữa Client và Server là lớp phòng thủ nền tảng không thể thiếu trước khi bàn tới các lớp bảo mật nâng cao hơn.",
+        parse_sub_sup=True,
     )
 
     add_heading(doc, "3.2. Kiến trúc truyền thông của Framework Flower (flwr 1.46.0)", level=3)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 import docx
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
@@ -11,10 +12,71 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 
 FONT_VN = "Times New Roman"
+FONT_MATH = "Cambria Math"
 NAVY_HEX = "1E3A8A"
 NAVY_RGB = RGBColor(0x1E, 0x3A, 0x8A)
 DARK_RGB = RGBColor(0x0F, 0x17, 0x2A)
 SLATE_RGB = RGBColor(0x33, 0x41, 0x55)
+
+# Mathematical symbols that need Cambria Math across all OOXML font slots so Word
+# never falls back to an unrelated complex-script/Arabic glyph (e.g. U+2208 '∈').
+MATH_SYMBOL_CHARS = set("∈∉∑Σ≡≟⊥≠≈≤≥→←↔−φ⊕∀∃∞∈")
+_MATH_SPLIT_RE = re.compile(r"([∈∉∑Σ≡≟⊥≠≈≤≥→←↔−φ⊕∀∃∞]+)")
+_SUB_SUP_RE = re.compile(r"(_\{[^}]+\}|\^\{[^}]+\})")
+
+
+def set_run_font(run, font_name: str) -> None:
+    """Force all four OOXML font slots (ascii, hAnsi, eastAsia, cs) to font_name."""
+    run.font.name = font_name
+    rPr = run._r.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.insert(0, rFonts)
+    for attr in ("ascii", "hAnsi", "eastAsia", "cs"):
+        rFonts.set(qn(f"w:{attr}"), font_name)
+
+
+def add_safe_runs(
+    p,
+    text: str,
+    font_pt: float,
+    bold: bool = False,
+    italic: bool = False,
+    color: RGBColor | None = None,
+    parse_sub_sup: bool = False,
+) -> None:
+    """Append runs with clean math-symbol font routing and optional _{sub}/^{sup} markup."""
+    clean = text.replace("\ufeff", "")
+    tokens = _SUB_SUP_RE.split(clean) if parse_sub_sup else [clean]
+    for tok in tokens:
+        if not tok:
+            continue
+        is_sub = False
+        is_sup = False
+        content = tok
+        if parse_sub_sup and tok.startswith("_{") and tok.endswith("}"):
+            is_sub = True
+            content = tok[2:-1]
+        elif parse_sub_sup and tok.startswith("^{") and tok.endswith("}"):
+            is_sup = True
+            content = tok[2:-1]
+
+        for chunk in _MATH_SPLIT_RE.split(content):
+            if not chunk:
+                continue
+            r = p.add_run(chunk)
+            use_math = chunk[0] in MATH_SYMBOL_CHARS
+            set_run_font(r, FONT_MATH if use_math else FONT_VN)
+            r.font.size = Pt(font_pt)
+            r.bold = bold
+            r.italic = italic
+            if color is not None:
+                r.font.color.rgb = color
+            if is_sub:
+                r.font.subscript = True
+            if is_sup:
+                r.font.superscript = True
 
 
 def set_cell_shading(cell, fill_hex: str) -> None:
@@ -83,13 +145,13 @@ def set_member_paragraph(paragraph, name: str, mssv: str, role: str) -> None:
     text = f"{name}\t{mssv}\t{role}"
     if paragraph.runs:
         paragraph.runs[0].text = text
-        paragraph.runs[0].font.name = FONT_VN
+        set_run_font(paragraph.runs[0], FONT_VN)
         paragraph.runs[0].font.size = Pt(13)
         for r in paragraph.runs[1:]:
             r.text = ""
     else:
         r = paragraph.add_run(text)
-        r.font.name = FONT_VN
+        set_run_font(r, FONT_VN)
         r.font.size = Pt(13)
 
 
@@ -101,7 +163,7 @@ def add_heading(doc: docx.Document, text: str, level: int = 1, page_break_before
     if page_break_before:
         p.paragraph_format.page_break_before = True
     r = p.add_run(text)
-    r.font.name = FONT_VN
+    set_run_font(r, FONT_VN)
 
 
 def add_body_p(
@@ -110,6 +172,7 @@ def add_body_p(
     bold_prefix: str = "",
     space_after: float = 3.8,
     first_line_indent_cm: float = 0.0,
+    parse_sub_sup: bool = False,
 ) -> None:
     p = doc.add_paragraph(style="Normal")
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
@@ -119,16 +182,17 @@ def add_body_p(
     if first_line_indent_cm:
         p.paragraph_format.first_line_indent = Cm(first_line_indent_cm)
     if bold_prefix:
-        rb = p.add_run(bold_prefix)
-        rb.bold = True
-        rb.font.name = FONT_VN
-        rb.font.size = Pt(11.5)
-    r = p.add_run(text)
-    r.font.name = FONT_VN
-    r.font.size = Pt(11.5)
+        add_safe_runs(p, bold_prefix, font_pt=11.5, bold=True, parse_sub_sup=parse_sub_sup)
+    add_safe_runs(p, text, font_pt=11.5, bold=False, parse_sub_sup=parse_sub_sup)
 
 
-def add_bullet(doc: docx.Document, bold_prefix: str, text: str, space_after: float = 2.5) -> None:
+def add_bullet(
+    doc: docx.Document,
+    bold_prefix: str,
+    text: str,
+    space_after: float = 2.5,
+    parse_sub_sup: bool = False,
+) -> None:
     p = doc.add_paragraph(style="List Paragraph")
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     p.paragraph_format.space_before = Pt(0)
@@ -137,16 +201,11 @@ def add_bullet(doc: docx.Document, bold_prefix: str, text: str, space_after: flo
     p.paragraph_format.left_indent = Cm(0.75)
     r_dot = p.add_run("• ")
     r_dot.bold = True
-    r_dot.font.name = FONT_VN
+    set_run_font(r_dot, FONT_VN)
     r_dot.font.size = Pt(11.5)
     if bold_prefix:
-        rb = p.add_run(bold_prefix)
-        rb.bold = True
-        rb.font.name = FONT_VN
-        rb.font.size = Pt(11.5)
-    r = p.add_run(text)
-    r.font.name = FONT_VN
-    r.font.size = Pt(11.5)
+        add_safe_runs(p, bold_prefix, font_pt=11.5, bold=True, parse_sub_sup=parse_sub_sup)
+    add_safe_runs(p, text, font_pt=11.5, bold=False, parse_sub_sup=parse_sub_sup)
 
 
 def add_callout_box(doc: docx.Document, title: str, text: str, fill_hex: str = "EFF6FF", border_hex: str = "2563EB") -> None:
@@ -162,15 +221,8 @@ def add_callout_box(doc: docx.Document, title: str, text: str, fill_hex: str = "
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(0)
     p.paragraph_format.line_spacing = 1.13
-    rt = p.add_run(f"{title}: ")
-    rt.bold = True
-    rt.font.name = FONT_VN
-    rt.font.size = Pt(10.8)
-    rt.font.color.rgb = NAVY_RGB
-    rb = p.add_run(text)
-    rb.font.name = FONT_VN
-    rb.font.size = Pt(10.8)
-    rb.font.color.rgb = DARK_RGB
+    add_safe_runs(p, f"{title}: ", font_pt=10.8, bold=True, color=NAVY_RGB)
+    add_safe_runs(p, text, font_pt=10.8, bold=False, color=DARK_RGB)
 
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)
@@ -189,23 +241,15 @@ def add_formula_box(doc: docx.Document, formula_lines: list[str], note: str = ""
         p = cell.paragraphs[0] if idx == 0 else cell.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_before = Pt(0)
-        p.paragraph_format.space_after = Pt(1.5 if idx < len(formula_lines) - 1 else 0)
-        p.paragraph_format.line_spacing = 1.12
-        r = p.add_run(line)
-        r.font.name = FONT_VN
-        r.font.size = Pt(10.8)
-        r.bold = True
-        r.font.color.rgb = DARK_RGB
+        p.paragraph_format.space_after = Pt(2.0 if idx < len(formula_lines) - 1 else 0)
+        p.paragraph_format.line_spacing = 1.15
+        add_safe_runs(p, line, font_pt=11.0, bold=True, color=DARK_RGB, parse_sub_sup=True)
     if note:
         pn = cell.add_paragraph()
         pn.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        pn.paragraph_format.space_before = Pt(2)
+        pn.paragraph_format.space_before = Pt(2.5)
         pn.paragraph_format.space_after = Pt(0)
-        rn = pn.add_run(note)
-        rn.italic = True
-        rn.font.name = FONT_VN
-        rn.font.size = Pt(9.8)
-        rn.font.color.rgb = SLATE_RGB
+        add_safe_runs(pn, note, font_pt=9.8, italic=True, color=SLATE_RGB, parse_sub_sup=True)
 
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)
@@ -221,12 +265,12 @@ def add_code_block(doc: docx.Document, code: str, title: str = "", font_pt: floa
         rt = pt.add_run(title)
         rt.bold = True
         rt.italic = True
-        rt.font.name = FONT_VN
+        set_run_font(rt, FONT_VN)
         rt.font.size = Pt(10.5)
         rt.font.color.rgb = NAVY_RGB
 
     # Clean shaded paragraph block (zero table pagination issues in Word PDF export!)
-    lines = code.strip("\n").splitlines()
+    lines = code.replace("\ufeff", "").strip("\n").splitlines()
     for idx, line in enumerate(lines):
         p = doc.add_paragraph(style="Normal")
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -244,7 +288,7 @@ def add_code_block(doc: docx.Document, code: str, title: str = "", font_pt: floa
         else:
             pPr.append(parse_xml(f'<w:pBdr {nsdecls("w")}><w:left w:val="single" w:sz="12" w:space="6" w:color="1E3A8A"/><w:right w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/></w:pBdr>'))
         r = p.add_run(line if line else " ")
-        r.font.name = "Consolas"
+        set_run_font(r, "Consolas")
         r.font.size = Pt(font_pt)
         r.font.color.rgb = DARK_RGB
 
@@ -267,8 +311,8 @@ def add_styled_table(
 
     hdr_row = tbl.rows[0]
     prevent_row_split(hdr_row)
-    trPr = hdr_row._tr.get_or_add_trPr()
-    trPr.append(OxmlElement("w:tblHeader"))
+    # Note: Do NOT add w:tblHeader so split tables flow continuously across pages
+    # without repeating a duplicate header banner on the following page.
 
     for j, text in enumerate(headers):
         cell = hdr_row.cells[j]
@@ -279,11 +323,8 @@ def add_styled_table(
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
-        r = p.add_run(text)
-        r.bold = True
-        r.font.name = FONT_VN
-        r.font.size = Pt(font_pt + 0.3)
-        r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        p.paragraph_format.keep_with_next = True
+        add_safe_runs(p, text, font_pt=font_pt + 0.3, bold=True, color=RGBColor(0xFF, 0xFF, 0xFF))
         if col_widths:
             cell.width = Cm(col_widths[j])
 
@@ -300,11 +341,7 @@ def add_styled_table(
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.08
-            r = p.add_run(val)
-            r.font.name = FONT_VN
-            r.font.size = Pt(font_pt)
-            if j == 0:
-                r.bold = True
+            add_safe_runs(p, val, font_pt=font_pt, bold=(j == 0))
             if col_widths:
                 cell.width = Cm(col_widths[j])
 
@@ -315,7 +352,7 @@ def add_styled_table(
     rc = cap.add_run(caption)
     rc.italic = True
     rc.bold = True
-    rc.font.name = FONT_VN
+    set_run_font(rc, FONT_VN)
     rc.font.size = Pt(10.5)
 
 
@@ -335,5 +372,5 @@ def add_figure(doc: docx.Document, img_path: Path, caption: str, width_inches: f
     rc = cap.add_run(caption)
     rc.italic = True
     rc.bold = True
-    rc.font.name = FONT_VN
+    set_run_font(rc, FONT_VN)
     rc.font.size = Pt(10.5)

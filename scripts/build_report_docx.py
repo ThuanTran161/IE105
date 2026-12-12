@@ -31,6 +31,7 @@ TEMPLATE_PATH = PROJECT_ROOT / "Template_Do_An_Mon_Hoc_VN.docx"
 FIG_DIR = PROJECT_ROOT / "evidence" / "figures"
 OUTPUT_DOCX = PROJECT_ROOT / "Bao_Cao_Do_An_IE105_Flower_OpenSSL_TLS.docx"
 
+FACULTY_NAME = "KHOA KHOA HỌC VÀ KỸ THUẬT THÔNG TIN"
 COURSE_NAME = "Nhập môn bảo đảm An Toàn Thông Tin"
 ADVISOR_NAME = "PGS.TS. Nguyễn Tấn Cầm"
 GROUP_NUM = "10"
@@ -46,13 +47,23 @@ def build_report() -> None:
     doc = docx.Document(str(TEMPLATE_PATH))
     enable_update_fields_on_open(doc)
 
-    # Configure compact, balanced TOC styles so multi-level TOC flows cleanly without gaps
+    # Configure TOC styles: TOC 1 (Chapters & major sections) UPPERCASE + BOLD;
+    # TOC 2 / TOC 3 regular and compact so the 3-level TOC fits cleanly on P02-P03.
     for style in doc.styles:
         sname = style.name.lower()
-        if sname in ("toc 1", "toc 2", "toc 3"):
-            style.paragraph_format.space_before = Pt(0.5)
+        if sname == "toc 1":
+            style.font.name = FONT_VN
+            style.font.bold = True
+            style.font.all_caps = True
+            style.paragraph_format.space_before = Pt(2.5)
             style.paragraph_format.space_after = Pt(1.5)
             style.paragraph_format.line_spacing = 1.05
+        elif sname in ("toc 2", "toc 3"):
+            style.font.name = FONT_VN
+            style.font.bold = False
+            style.paragraph_format.space_before = Pt(0.5)
+            style.paragraph_format.space_after = Pt(1.2)
+            style.paragraph_format.line_spacing = 1.04
         elif sname == "toc heading":
             style.paragraph_format.space_before = Pt(0)
             style.paragraph_format.space_after = Pt(6)
@@ -75,8 +86,13 @@ def build_report() -> None:
                     r.font.name = FONT_VN
                     r.font.size = Pt(11)
 
-    # 1. Update cover page placeholders (preserve all UIT cover formatting)
+    # 1. Update cover page placeholders & Faculty name (preserve all UIT cover formatting)
     for p in doc.paragraphs[:18]:
+        replace_paragraph_text_preserve_format(
+            p,
+            "KHOA MẠNG MÁY TÍNH VÀ TRUYỀN THÔNG",
+            FACULTY_NAME,
+        )
         replace_paragraph_text_preserve_format(
             p,
             "<TÊN ĐỀ TÀI>",
