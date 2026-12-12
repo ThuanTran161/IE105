@@ -394,6 +394,215 @@ def build_fig6_benchmark_chart() -> None:
     plt.close(fig)
 
 
+def build_fig7_pki_chain_detail() -> None:
+    fig, ax = plt.subplots(figsize=(12, 6.4), dpi=220)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    fig.patch.set_facecolor("white")
+
+    ax.text(0.5, 0.955, "MÔ HÌNH CHUỖI TIN CẬY PKI (X.509v3) & LIÊN KẾT ĐỊNH DANH KHÓA SKI / AKI",
+            ha="center", va="center", fontsize=12.0, fontweight="bold", color="#0F172A")
+    ax.text(0.5, 0.915, "Đối chiếu thông số trích xuất thực tế từ OpenSSL 3.2.1 (certs/ca.crt, server.crt, server_bad_san.crt, fake_ca.crt)",
+            ha="center", va="center", fontsize=8.9, color="#475569")
+
+    # Trusted Root CA (Top Left)
+    draw_box(
+        ax, 0.05, 0.62, 0.44, 0.235,
+        "Self-Signed Root CA  (certs/ca.crt)",
+        "Subject = Issuer: CN=Flower-Root-CA, O=UIT-IE105\n"
+        "Khóa: RSA 4096-bit | Hạn: 10 năm (2026 – 2036)\n"
+        "BasicConstraints: CA:TRUE, pathlen:0 | KeyUsage: keyCertSign\n"
+        "SKI = AKI: 8D:3E:71:D7:AF:19:27:6A:...10:B8:84:D6",
+        fc="#FEF3C7", ec="#D97706", title_color="#92400E", body_size=8.3,
+    )
+
+    # Untrusted Fake CA (Top Right)
+    draw_box(
+        ax, 0.57, 0.62, 0.38, 0.235,
+        "CA Giả mạo — Kiểm thử MITM (fake_ca.crt)",
+        "Subject = Issuer: CN=Fake-Root-CA, O=AttackerOrg\n"
+        "Khóa: RSA 2048-bit | Độc lập hoàn toàn với ca.key\n"
+        "Serial: 53F30319...F2B6B4B1\n"
+        "Kết quả verify server.crt: ERROR 20 (Từ chối — Test 2a)",
+        fc="#FEF2F2", ec="#DC2626", title_color="#991B1B", body_size=8.3,
+    )
+
+    # Valid Server Cert (Bottom Left)
+    draw_box(
+        ax, 0.05, 0.24, 0.44, 0.255,
+        "Chứng chỉ Flower Server chuẩn (server.crt)",
+        "Subject: CN=localhost, OU=FlowerServer, O=UIT-IE105\n"
+        "Khóa: RSA 2048-bit (SHA-256) | Serial: ...DB60767D\n"
+        "AKI: 8D:3E:71:D7:AF:19:27:6A:... (KHỚP 100% Root CA SKI)\n"
+        "CA:FALSE | EKU: serverAuth | SAN: localhost, 127.0.0.1",
+        fc="#ECFDF5", ec="#059669", title_color="#065F46", body_size=8.3,
+    )
+
+    # Bad SAN Server Cert (Bottom Right)
+    draw_box(
+        ax, 0.57, 0.24, 0.38, 0.255,
+        "Chứng chỉ Sai SAN — Kiểm thử (server_bad_san.crt)",
+        "Issuer: CN=Flower-Root-CA (Do Root CA thật ký)\n"
+        "Serial: ...DB60767E (Tăng tuần tự bởi ca.srl)\n"
+        "SAN: DNS:wrong-domain.local (KHÔNG khớp 127.0.0.1)\n"
+        "Kết quả Client TLS: Hostname Check Failed (Test 2c)",
+        fc="#FFF7ED", ec="#EA580C", title_color="#9A3412", body_size=8.3,
+    )
+
+    # Arrows
+    draw_arrow(ax, 0.27, 0.62, 0.27, 0.495, color="#059669", style="->",
+               label="Ký số SHA-256 (AKI = CA SKI)  ->  VERIFY OK", lx=0.27, ly=0.558, label_bg="#ECFDF5")
+    draw_arrow(ax, 0.44, 0.62, 0.72, 0.495, color="#EA580C", style="->", ls="--",
+               label="Ký bởi Root CA nhưng sai SAN (Test 2c)", lx=0.75, ly=0.558, label_bg="#FFF7ED")
+    draw_arrow(ax, 0.62, 0.62, 0.44, 0.495, color="#DC2626", style="->", ls=":",
+               label="Chữ ký không khớp (Test 2a)", lx=0.53, ly=0.558, label_bg="#FEF2F2")
+
+    # Verification pipeline bar at bottom
+    bar = FancyBboxPatch((0.05, 0.045), 0.90, 0.13, boxstyle="round,pad=0.01,rounding_size=0.015",
+                         facecolor="#EFF6FF", edgecolor="#1D4ED8", linewidth=1.4, zorder=2)
+    ax.add_patch(bar)
+    ax.text(0.50, 0.140, "QUY TRÌNH XÁC MINH 5 LỚP TẠI FLOWER CLIENT (gRPC / BoringSSL)",
+            ha="center", va="center", fontsize=9.6, fontweight="bold", color="#1E3A8A", zorder=3)
+    ax.text(0.50, 0.082,
+            "[1] Chuỗi CA & Chữ ký (ca.crt)   ->   [2] Thời hạn (notBefore/notAfter)   ->   [3] BasicConstraints & EKU=serverAuth   ->   [4] SAN khớp 127.0.0.1/localhost   ->   [5] Chữ ký phiên RSA-PSS",
+            ha="center", va="center", fontsize=8.3, fontweight="bold", color="#0F172A", zorder=3)
+
+    plt.tight_layout()
+    fig.savefig(FIG_DIR / "fig7_pki_chain_detail.png", dpi=220, facecolor="white")
+    plt.close(fig)
+
+
+def build_fig8_pcap_traffic_stats() -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.9), dpi=220)
+    fig.patch.set_facecolor("white")
+
+    # Left: Wire traffic & capture size comparison (3 rounds FL, 2 clients)
+    categories = ["Tổng số gói tin\n(Frames)", "Lưu lượng dây\n(KB — io,phs)", "Dung lượng tệp\n(.pcapng — KB)"]
+    no_tls_vals = [144, 17.31, 22.48]
+    tls_vals = [160, 28.81, 34.48]
+
+    x = range(len(categories))
+    w = 0.34
+    b1 = ax1.bar([i - w / 2 for i in x], no_tls_vals, width=w, color="#94A3B8", edgecolor="#334155", label="No-TLS (Plaintext)")
+    b2 = ax1.bar([i + w / 2 for i in x], tls_vals, width=w, color="#0D9488", edgecolor="#115E59", label="TLS 1.3 (OpenSSL)")
+
+    # Since frames (144/160) vs KB (17-34) differ in scale, normalize nicely with two subplots:
+    plt.close(fig)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.9), dpi=220)
+    fig.patch.set_facecolor("white")
+
+    # Left: Packet dissection breakdown (Frames count)
+    cats1 = ["Tổng gói\nTCP/IP", "Gói tầng\nHTTP/2", "Gói gRPC/\nProtobuf lộ", "Gói tầng\nTLS 1.3", "Lộ chuỗi\nnhạy cảm"]
+    notls_f = [144, 53, 26, 0, 6]
+    tls_f = [160, 0, 0, 60, 0]
+    x1 = range(len(cats1))
+    w = 0.36
+    bars1 = ax1.bar([i - w / 2 for i in x1], notls_f, width=w, color="#EF4444", alpha=0.82, edgecolor="#991B1B", label="No-TLS (Plaintext)")
+    bars2 = ax1.bar([i + w / 2 for i in x1], tls_f, width=w, color="#0D9488", alpha=0.90, edgecolor="#115E59", label="TLS 1.3 (OpenSSL)")
+    for b in bars1:
+        h = b.get_height()
+        ax1.text(b.get_x() + b.get_width() / 2, h + 2.8, f"{int(h)}", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#991B1B")
+    for b in bars2:
+        h = b.get_height()
+        ax1.text(b.get_x() + b.get_width() / 2, h + 2.8, f"{int(h)}", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#0F766E")
+    ax1.set_xticks(list(x1))
+    ax1.set_xticklabels(cats1, fontsize=8.7, fontweight="bold")
+    ax1.set_ylabel("Số lượng gói tin (Frames)", fontsize=9.3, fontweight="bold")
+    ax1.set_title("Phân tích phân cấp giao thức (TShark io,phs — 3 vòng FL)", fontsize=10.2, fontweight="bold", color="#0F172A", pad=10)
+    ax1.set_ylim(0, 185)
+    ax1.grid(axis="y", linestyle="--", alpha=0.4)
+    ax1.legend(frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.6)
+
+    # Right: Byte volume comparison (Wire bytes vs Payload vs File size)
+    cats2 = ["Tổng lưu lượng\ntrên dây (Wire)", "Tầng ứng dụng\n(HTTP2 / TLS)", "Dung lượng tệp\n(.pcapng)"]
+    notls_kb = [17.31, 13.12, 22.48]
+    tls_kb = [28.81, 24.21, 34.48]
+    x2 = range(len(cats2))
+    bars3 = ax2.bar([i - w / 2 for i in x2], notls_kb, width=w, color="#64748B", edgecolor="#1E293B", label="No-TLS (Plaintext)")
+    bars4 = ax2.bar([i + w / 2 for i in x2], tls_kb, width=w, color="#2563EB", edgecolor="#1E40AF", label="TLS 1.3 (OpenSSL)")
+    for b in bars3:
+        h = b.get_height()
+        ax2.text(b.get_x() + b.get_width() / 2, h + 0.7, f"{h:.2f} KB", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#334155")
+    for b in bars4:
+        h = b.get_height()
+        ax2.text(b.get_x() + b.get_width() / 2, h + 0.7, f"{h:.2f} KB", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1E40AF")
+    ax2.set_xticks(list(x2))
+    ax2.set_xticklabels(cats2, fontsize=8.8, fontweight="bold")
+    ax2.set_ylabel("Dung lượng dữ liệu (Kilobytes)", fontsize=9.3, fontweight="bold")
+    ax2.set_title("Chi phí băng thông của bắt tay TLS 1.3 & bản ghi AEAD", fontsize=10.2, fontweight="bold", color="#0F172A", pad=10)
+    ax2.set_ylim(0, 42)
+    ax2.grid(axis="y", linestyle="--", alpha=0.4)
+    ax2.legend(frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.6)
+
+    fig.suptitle("THỐNG KÊ ĐỊNH LƯỢNG GÓI TIN THỰC TẾ TỪ WIRESHARK / TSHARK 5.0.0 (NPF_LOOPBACK, CỔNG 8080)",
+                 fontsize=11.0, fontweight="bold", color="#0F172A", y=0.98)
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
+    fig.savefig(FIG_DIR / "fig8_pcap_traffic_stats.png", dpi=220, facecolor="white")
+    plt.close(fig)
+
+
+def build_fig9_security_roadmap() -> None:
+    fig, ax = plt.subplots(figsize=(12, 5.2), dpi=220)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    fig.patch.set_facecolor("white")
+
+    ax.text(0.5, 0.94, "LỘ TRÌNH NÂNG CẤP KIẾN TRÚC BẢO MẬT PHÒNG THỦ THEO CHIỀU SÂU (DEFENSE-IN-DEPTH)",
+            ha="center", va="center", fontsize=11.6, fontweight="bold", color="#0F172A")
+    ax.text(0.5, 0.89, "Từ Server-side TLS 1.3 (Đồ án hiện tại) tiến tới bảo vệ toàn diện cả danh tính Client, vòng đời PKI và quyền riêng tư dữ liệu",
+            ha="center", va="center", fontsize=8.8, color="#475569")
+
+    stages = [
+        (
+            "GIAI ĐOẠN 1 (HIỆN TẠI)\nServer-side TLS 1.3",
+            "• PKI tự ký OpenSSL 3.2.1\n• Root CA RSA 4096 + SAN/EKU\n• Mã hóa AEAD ChaCha20-Poly1305\n• Chống Sniffing, MITM, Rogue Server\n• Chặn hạ cấp Plaintext",
+            "#ECFDF5", "#059669", "#065F46",
+        ),
+        (
+            "GIAI ĐOẠN 2\nMutual TLS & SuperNode Auth",
+            "• Xác thực hai chiều (mTLS)\n• Cấp chứng chỉ riêng từng Client\n• Hoặc Flower SuperLink/SuperNode\n  kèm khóa công khai ECDSA\n• Ngăn Client lạ tham gia FL",
+            "#EFF6FF", "#2563EB", "#1E3A8A",
+        ),
+        (
+            "GIAI ĐOẠN 3\nQuản trị Vòng đời PKI",
+            "• Triển khai CRL & OCSP Stapling\n• Thu hồi tức thì chứng chỉ bị lộ\n• Tự động xoay vòng khóa định kỳ\n• Tích hợp HashiCorp Vault /\n  cert-manager trên Kubernetes",
+            "#FFFBEB", "#D97706", "#92400E",
+        ),
+        (
+            "GIAI ĐOẠN 4\nBảo mật Tầng Mô hình",
+            "• Differential Privacy (DP-SGD)\n  chống suy ngược Gradient Inversion\n• Secure Aggregation (SecAgg)\n  chống Server tò mò\n• Robust FedAvg chống đầu độc",
+            "#F5F3FF", "#7C3AED", "#5B21B6",
+        ),
+    ]
+
+    box_w = 0.200
+    gap = 0.044
+    start_x = 0.034
+    for i, (title, body, fc, ec, tc) in enumerate(stages):
+        x = start_x + i * (box_w + gap)
+        box = FancyBboxPatch((x, 0.16), box_w, 0.65, boxstyle="round,pad=0.008,rounding_size=0.018",
+                             facecolor=fc, edgecolor=ec, linewidth=1.8, zorder=2)
+        ax.add_patch(box)
+        hdr = FancyBboxPatch((x, 0.65), box_w, 0.16, boxstyle="round,pad=0.008,rounding_size=0.018",
+                             facecolor=ec, edgecolor=ec, linewidth=1.0, zorder=3)
+        ax.add_patch(hdr)
+        ax.text(x + box_w / 2, 0.73, title, ha="center", va="center", fontsize=8.8, fontweight="bold", color="white", zorder=4)
+        ax.text(x + 0.012, 0.41, body, ha="left", va="center", fontsize=8.0, color="#1E293B", linespacing=1.55, zorder=4)
+        if i < len(stages) - 1:
+            draw_arrow(ax, x + box_w + 0.011, 0.48, x + box_w + gap - 0.011, 0.48, color="#475569", lw=2.2, style="->")
+
+    ax.text(0.5, 0.06, "Mức độ phòng vệ tăng dần:  [Tầng Truyền tải: Bí mật & Toàn vẹn]   →   [Tầng Định danh: Zero-Trust Client]   →   [Tầng Vận hành: Tự động hóa PKI]   →   [Tầng AI: Quyền riêng tư dữ liệu]",
+            ha="center", va="center", fontsize=8.4, fontweight="bold", color="#1E3A8A",
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#F1F5F9", edgecolor="#94A3B8", lw=1.0))
+
+    plt.tight_layout()
+    fig.savefig(FIG_DIR / "fig9_security_roadmap.png", dpi=220, facecolor="white")
+    plt.close(fig)
+
+
 def main() -> None:
     build_fig1_architecture()
     build_fig2_tls13_handshake()
@@ -401,6 +610,9 @@ def main() -> None:
     build_fig4_negative_tests()
     build_fig5_wireshark_comparison()
     build_fig6_benchmark_chart()
+    build_fig7_pki_chain_detail()
+    build_fig8_pcap_traffic_stats()
+    build_fig9_security_roadmap()
     for p in sorted(FIG_DIR.glob("fig*.png")):
         print(f"Generated: {p} ({p.stat().st_size:,} bytes)")
 

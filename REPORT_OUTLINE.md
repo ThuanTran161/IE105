@@ -1,207 +1,140 @@
-# BÁO CÁO ĐỒ ÁN MÔN HỌC: NHẬP MÔN BẢO ĐẢM AN TOÀN THÔNG TIN (IE105)
+# ĐỀ CƯƠNG & TÓM TẮT BÁO CÁO ĐỒ ÁN MÔN HỌC (50 TRANG)
+## Môn học: Nhập môn bảo đảm An Toàn Thông Tin (IE105)
 
-## Đề tài: Triển khai Giao tiếp An toàn trong Flower (Federated Learning) bằng OpenSSL
-
-- **Môn học:** Nhập môn bảo đảm An Toàn Thông Tin (IE105)
+- **Đề tài:** Triển khai Giao tiếp An toàn trong Flower (Federated Learning) bằng OpenSSL
 - **Giảng viên hướng dẫn:** PGS.TS. Nguyễn Tấn Cầm
 - **Nhóm thực hiện:** Nhóm 10
-  1. Ngô Gia Thịnh — MSSV: `24521687` (Trưởng nhóm)
-  2. Võ Đình Tân — MSSV: `24521588` (Thành viên)
+  1. Ngô Gia Thịnh — MSSV: `24521687` (Trưởng nhóm — Thuyết trình Slide 1–6)
+  2. Võ Đình Tân — MSSV: `24521588` (Thành viên — Thuyết trình Slide 7–12)
   3. Châu Phước Thọ — MSSV: `24521714` (Thành viên)
   4. Trần Minh Thuận — MSSV: `24521746` (Thành viên)
+- **Tệp báo cáo hoàn chỉnh:** `Bao_Cao_Do_An_IE105_Flower_OpenSSL_TLS.docx` (**50 trang**, ~21.700 từ, 0 trang trống, chuẩn mẫu UIT, 9 hình 300 DPI, 17 bảng biểu, 12 tài liệu tham khảo IEEE, 3 phụ lục thực nghiệm) & bản PDF đồng bộ tại `NOP_BAI/Bao_Cao_Do_An_IE105_Flower_OpenSSL_TLS.pdf`.
 
 ---
 
-## CHƯƠNG 1: TỔNG QUAN
+## BẢN ĐỒ PHÂN BỐ 50 TRANG BÁO CÁO
 
-### 1.1. Giới thiệu Học liên kết (Federated Learning) và Framework Flower
-- **Học liên kết (Federated Learning – FL)** là mô hình học máy phân tán cho phép nhiều thiết bị/tổ chức (Clients) cùng huấn luyện một mô hình toàn cục dưới sự điều phối của máy chủ trung tâm (Server) mà **không cần gửi dữ liệu thô** ra khỏi thiết bị cục bộ. Thay vào đó, Client chỉ gửi cập nhật tham số/trọng số mô hình (`coef_`, `intercept_`, gradients) và chỉ số đánh giá (metrics) lên Server để tổng hợp (ví dụ bằng thuật toán **FedAvg**).
-- **Flower (`flwr`)** là framework nguồn mở phổ biến cho Federated Learning, hỗ trợ nhiều thư viện ML (`scikit-learn`, `PyTorch`, `TensorFlow`) và sử dụng kiến trúc giao tiếp mạng (gRPC/HTTP2 trong Python API trực tiếp và HTTP/TLS trong kiến trúc Deployment `SuperLink`/`SuperNode`).
+| Phần / Chương | Trang | Nội dung chính & Hình/Bảng nổi bật |
+| :--- | :---: | :--- |
+| **Trang bìa & Phần mở đầu** | 1–6 | Bìa chuẩn UIT (P01); Mục lục tự động 3 cấp (P02–P03); Danh sách 9 Hình & 17 Bảng (P04); Bảng 1 — 24 Thuật ngữ & Từ viết tắt (P05); Tóm tắt TV, Abstract EN & Bảng 2 — Phân công Nhóm 10 (P06) |
+| **Chương I. Tổng quan & Mô hình mối đe dọa** | 7–12 | Đặt vấn đề FL/Flower, công thức FedAvg, Bảng 3–6 (so sánh gRPC API vs SuperLink/SuperNode, mô hình Dolev-Yao & ma trận STRIDE, so sánh TLS vs VPN vs SSH) |
+| **Chương II. Cơ sở lý thuyết Mật mã học & Bảo mật kênh truyền** | 13–19 | RSA-PSS, ECDHE X25519 (PFS), AEAD ChaCha20-Poly1305, SHA-256 & HKDF; Hạ tầng PKI & X.509v3 RFC 5280 (**Hình 1**, Bảng 7–8); Kiến trúc bắt tay 1-RTT & Record Layer TLS 1.3 (RFC 8446) |
+| **Chương III. Thiết kế hệ thống giao tiếp an toàn cho Flower** | 20–24 | Kiến trúc tổng thể (**Hình 2**), lược đồ bắt tay 1-RTT (**Hình 3**), PKI 2 cấp & vòng đời 4 chứng chỉ (Bảng 9–10), cơ chế chống hạ cấp & thiết kế FL phân hoạch `StratifiedKFold` (Bảng 11) |
+| **Chương IV. Triển khai hệ thống & Thực nghiệm đánh giá** | 25–35 | Môi trường thực nghiệm (`flwr 1.46.0`, `grpcio 1.86.0`, `OpenSSL 3.2.1`, `Wireshark 5.0.0`, Bảng 12); Sinh chứng chỉ & mã nguồn TLS; 4 bộ thực nghiệm đầy đủ (**Hình 4–8**, Bảng 13–17) gồm giải phẫu byte gói `#81` vs `#98` & thống kê TShark `io,phs` |
+| **Chương V. Kết luận & Hướng phát triển** | 36–37 | Tổng kết kết quả đạt được, đánh giá ưu/nhược điểm (1-way TLS vs mTLS), lộ trình phát triển mTLS + SuperNode Auth + DP + SecAgg (**Hình 9**) |
+| **Nguồn tham khảo** | 38 | 12 tài liệu chuẩn IEEE (McMahan 2017, RFC 8446, RFC 5280, RFC 6125, RFC 7748, RFC 8439, Flower Docs, OpenSSL 3.2, Deep Leakage from Gradients...) |
+| **Phụ lục A** | 39–40 | Trích xuất cấu trúc thực tế của 4 chứng chỉ X.509v3 (`openssl x509 -text -certopt no_pubkey,no_sigdump`) |
+| **Phụ lục B** | 41–43 | Nhật ký kiểm thử thực nghiệm gốc (`evidence/test1..test4` + tóm tắt gói tin TShark) |
+| **Phụ lục C** | 44–50 | Mã nguồn cốt lõi (`src/dataset.py`, `src/model.py`, `src/server.py`, `src/client.py`) và hướng dẫn tái lập trên Windows PowerShell |
 
-### 1.2. Đặt vấn đề & Mô hình mối đe dọa (Threat Model)
-Mặc dù FL giữ dữ liệu thô tại cục bộ, **kênh truyền mạng giữa Client và Server** ở chế độ phát triển mặc định (`insecure` / No-TLS) truyền dữ liệu ở dạng **văn bản rõ (plaintext)**, dẫn đến các nguy cơ an ninh thông tin nghiêm trọng:
-1. **Nghe lén (Eavesdropping / Sniffing):** Kẻ tấn công nằm trên đường truyền có thể bắt gói tin để đọc trọng số mô hình, metadata gRPC và các chỉ số nhạy cảm (metrics), từ đó thực hiện tấn công suy ngược dữ liệu (Gradient Inversion / Model Extraction).
-2. **Tấn công xen giữa (Man-in-the-Middle – MITM Tampering):** Kẻ tấn công chặn và sửa đổi trọng số mô hình trên đường truyền nhằm làm sai lệch hoặc đầu độc mô hình toàn cục.
-3. **Giả mạo máy chủ (Rogue Server / Spoofing):** Client không xác thực danh tính Server nên có thể kết nối nhầm tới một máy chủ giả mạo do kẻ tấn công dựng lên để thu thập trọng số mô hình.
+---
+
+## CHƯƠNG I: TỔNG QUAN VÀ MÔ HÌNH MỐI ĐE DỌA (Trang 7–12)
+
+### 1.1. Đặt vấn đề & Học liên kết (Federated Learning)
+- **Học liên kết (Federated Learning – FL)** cho phép nhiều máy khách (Clients) cùng huấn luyện một mô hình toàn cục dưới sự điều phối của Server mà **không gửi dữ liệu thô** ra khỏi thiết bị. Ở mỗi vòng $t$, Server tổng hợp trọng số theo thuật toán **FedAvg**:
+  $$w^{(t+1)} = \sum_{k=1}^{K} \frac{n_k}{N} w_k^{(t+1)}$$
+- **Flower (`flwr 1.46.0`)** là framework nguồn mở phổ biến cho FL, hỗ trợ nhiều thư viện ML (`scikit-learn`, `PyTorch`, `TensorFlow`), cung cấp hai mô hình giao tiếp: Python gRPC API trực tiếp (`start_server`/`start_client` trên `grpcio 1.86.0`) và kiến trúc Deployment mới (`flower-superlink`/`flower-supernode` trên HTTP/TLS cổng 8000).
+
+### 1.2. Mô hình mối đe dọa (Dolev-Yao & STRIDE)
+Ở chế độ mặc định (`insecure` / No-TLS), kênh truyền gRPC/HTTP2 giữa Client và Server truyền hoàn toàn ở dạng **văn bản rõ (plaintext)**:
+1. **Spoofing (Giả mạo máy chủ):** Kẻ tấn công dựng Rogue Server thu thập trọng số và metrics.
+2. **Tampering (Sửa đổi trên đường truyền – MITM):** Chặn sửa trọng số (`coef_`, `intercept_`) để đầu độc mô hình toàn cục.
+3. **Information Disclosure (Nghe lén – Eavesdropping):** Bắt gói tin đọc nguyên văn đường dẫn gRPC, metrics nhạy cảm và trọng số (tiền đề cho tấn công Gradient Inversion / Model Extraction).
+4. **Downgrade Attack (Tấn công hạ cấp):** Ép kết nối quay về chế độ không mã hóa.
 
 ### 1.3. Mục tiêu và Phạm vi bảo vệ
-Đồ án triển khai **Server-side TLS (1-way TLS)** bằng **OpenSSL** cho Flower nhằm đảm bảo 3 thuộc tính cốt lõi trong mô hình **CIA + Authentication**:
-- **Tính bí mật (Confidentiality):** Toàn bộ lưu lượng gRPC/HTTP2 (trọng số, metrics, metadata) được mã hóa bằng thuật toán AEAD trong **TLS 1.3**.
-- **Tính toàn vẹn (Integrity):** Phát hiện và loại bỏ mọi sửa đổi gói tin trên đường truyền thông qua thẻ xác thực (authentication tag) của AEAD.
-- **Xác thực máy chủ (Server Authentication):** Client chỉ kết nối khi xác minh thành công chuỗi chứng chỉ X.509v3 do Root CA tin cậy cấp, đúng mục đích `serverAuth`, còn thời hạn và khớp tên miền/IP trong trường `SAN`.
-
-*(Phạm vi giới hạn: 1-way TLS chưa xác thực danh tính Client ở tầng vận chuyển và chưa chống tấn công đầu độc từ Client hợp lệ — các nội dung này được phân tích ở Chương 4 phần Hướng phát triển.)*
+Đồ án triển khai **Server-side TLS (1-way TLS)** bằng **OpenSSL 3.2.1** cho Flower nhằm đảm bảo 3 thuộc tính cốt lõi (**CIA + Authentication**): **Tính bí mật (Confidentiality)**, **Tính toàn vẹn (Integrity)** và **Xác thực máy chủ (Server Authentication)** qua chuỗi X.509v3 + kiểm tra `SAN` & `EKU`. Đồng thời phân tích rõ giới hạn phạm vi của 1-way TLS so với mTLS và giải pháp bảo vệ tầng mô hình (DP/SecAgg).
 
 ---
 
-## CHƯƠNG 2: CƠ SỞ LÝ THUYẾT
+## CHƯƠNG II: CƠ SỞ LÝ THUYẾT MẬT MÃ HỌC VÀ BẢO MẬT KÊNH TRUYỀN (Trang 13–19)
 
-### 2.1. Hạ tầng khóa công khai (PKI), CA và Chứng chỉ số X.509v3
-- **PKI (Public Key Infrastructure)** là hệ thống quản lý việc tạo, phân phối, xác minh và thu hồi chứng chỉ số dựa trên mật mã khóa công khai (RSA/ECDSA).
-- **Certificate Authority (CA):** Thực thể tin cậy đứng ra ký xác nhận ràng buộc giữa danh tính (Subject) và khóa công khai (Public Key). Trong môi trường nghiên cứu/nội bộ, đồ án xây dựng một **Self-signed Root CA** với khóa RSA 4096-bit.
-- **Các trường mở rộng quan trọng của chứng chỉ X.509v3:**
-  - `Basic Constraints`: Phân biệt chứng chỉ CA (`CA:TRUE, pathlen:0`) với chứng chỉ thực thể cuối (`CA:FALSE`). `pathlen:0` ngăn chặn việc tạo Intermediate CA trái phép.
-  - `Key Usage`: Giới hạn mục đích khóa (`keyCertSign, cRLSign` cho Root CA; `digitalSignature, keyEncipherment` cho Server).
-  - `Extended Key Usage (EKU)`: Chỉ định rõ `TLS Web Server Authentication` (`serverAuth`).
-  - `Subject Alternative Name (SAN)`: Chứa danh sách tên miền/IP hợp lệ (`DNS:localhost`, `IP:127.0.0.1`). Theo chuẩn RFC 2818/RFC 6125 và yêu cầu bắt buộc của gRPC hiện đại, việc xác thực danh tính máy chủ dựa trên `SAN`, không chỉ dựa vào `Common Name (CN)`.
+### 2.1. Các nguyên thủy mật mã học cốt lõi
+- **Chữ ký số RSA-PSS + SHA-256 (PKCS#1 v2.1):** Ký chứng chỉ X.509v3 và chứng minh quyền sở hữu Private Key trong `CertificateVerify`.
+- **Trao đổi khóa ECDHE trên đường cong X25519 (RFC 7748):** Đảm bảo tính bí mật hoàn hảo về phía trước (**Perfect Forward Secrecy – PFS**) với kích thước khóa 253-bit, kháng tấn công kênh kề thời gian.
+- **Mã hóa xác thực AEAD ChaCha20-Poly1305 (RFC 8439):** Mã hóa dòng tốc độ cao trên CPU phổ thông kết hợp thẻ xác thực Poly1305 128-bit bảo vệ đồng thời bí mật và toàn vẹn.
+- **Hàm băm SHA-256 & Hàm dẫn xuất khóa HKDF (RFC 5869):** Sinh bộ khóa phiên phân tầng (`Handshake Traffic Secret`, `Application Traffic Secret`) trong TLS 1.3.
 
-### 2.2. Giao thức TLS 1.3 (RFC 8446)
-So với TLS 1.2, **TLS 1.3** loại bỏ các thuật toán mật mã yếu, rút gọn bắt tay xuống **1-RTT** và tăng cường quyền riêng tư:
-1. **ClientHello:** Client gửi danh sách Cipher Suite TLS 1.3, tiện ích mở rộng SNI (`servername`) và chia sẻ khóa công khai tạm thời (ví dụ **X25519** cho trao đổi khóa **ECDHE** nhằm đảm bảo tính bí mật hoàn hảo về phía trước – **Perfect Forward Secrecy / PFS**).
-2. **ServerHello:** Server chọn Cipher Suite (trong thực nghiệm là **`TLS_CHACHA20_POLY1305_SHA256`**) và gửi khóa chia sẻ X25519 của mình. Hai bên tính ngay khóa phiên mã hóa bước bắt tay.
-3. **Encrypted Extensions, Certificate, CertificateVerify & Finished:** Khác với TLS 1.2 (gửi chứng chỉ ở dạng rõ), **TLS 1.3 mã hóa toàn bộ thông điệp `Certificate` ngay sau `ServerHello`** (hiển thị trên Wireshark là `Application Data`), giúp ẩn danh tính chứng chỉ Server trước kẻ nghe lén. Server ký bằng khóa riêng (**RSA-PSS + SHA-256**) để chứng minh sở hữu Private Key.
-4. **Application Data:** Sau khi bắt tay hoàn tất, toàn bộ dữ liệu ứng dụng (gRPC/HTTP2) được mã hóa đối xứng bằng AEAD (đồng thời đảm bảo Confidentiality + Integrity).
+### 2.2. Hạ tầng khóa công khai (PKI) và X.509v3 (RFC 5280)
+- **Root CA tự ký (RSA 4096-bit, SHA-256, 10 năm):** `Basic Constraints = critical, CA:TRUE, pathlen:0`, `Key Usage = critical, keyCertSign, cRLSign`.
+- **Chứng chỉ thực thể cuối Server (RSA 2048-bit, 365 ngày):** `Basic Constraints = critical, CA:FALSE`, `Key Usage = critical, digitalSignature, keyEncipherment`, `Extended Key Usage = serverAuth`, và **`Subject Alternative Name (SAN)`** chứa `DNS:localhost, IP:127.0.0.1` (bắt buộc theo RFC 6125 và gRPC/BoringSSL).
+- Minh họa chi tiết tại **Hình 1** (`evidence/figures/fig7_pki_chain_detail.png`).
 
-### 2.3. Công cụ OpenSSL và Kiến trúc giao tiếp của Flower
-- **OpenSSL (3.2.1):** Bộ công cụ dòng lệnh và thư viện mật mã chuẩn công nghiệp dùng để sinh khóa (`genrsa`), tạo yêu cầu chứng chỉ (`req`), ký chứng chỉ X.509v3 (`x509`), kiểm tra chuỗi tin cậy (`verify`) và kiểm thử bắt tay TLS (`s_client`).
-- **Giao tiếp trong Flower (`flwr 1.46.0`):**
-  - *Python gRPC API (`fl.server.start_server` / `fl.client.start_client`):* Giao tiếp trực tiếp qua gRPC/HTTP2 (`grpcio 1.86.0`), nhận trực tiếp bộ chứng chỉ PEM (`certificates=(ca, cert, key)` ở Server và `root_certificates=ca` ở Client). Phù hợp triển khai nghiên cứu, minh họa trực tiếp gói tin gRPC/HTTP2 vs TLS 1.3 trên Wireshark.
-  - *Đối chiếu kiến trúc Deployment mới của Flower:* Từ `flwr >= 1.13` (và chuyển sang HTTP/TLS cổng `8000` ở các bản `1.37–1.46`), Flower khuyến nghị tách hạ tầng thành `flower-superlink` (bật TLS qua `--ssl-ca-certfile`, `--ssl-certfile`, `--ssl-keyfile`) và `flower-supernode` (xác thực qua `--root-certificates`). Nguyên lý PKI và chứng chỉ OpenSSL X.509v3 xây dựng trong đồ án hoàn toàn tương thích với cả hai kiến trúc này.
+### 2.3. Giao thức TLS 1.3 (RFC 8446)
+- Rút gọn bắt tay xuống **1-RTT**, loại bỏ toàn bộ thuật toán mật mã yếu (RSA key transport, CBC, RC4, SHA-1).
+- Ngay sau `ServerHello`, toàn bộ các thông điệp tiếp theo (`EncryptedExtensions`, `Certificate`, `CertificateVerify`, `Finished`) được mã hóa bằng `Handshake Traffic Key` — do đó trên Wireshark chỉ hiển thị là `Application Data`, ẩn danh tính chứng chỉ Server trước kẻ nghe lén.
 
 ---
 
-## CHƯƠNG 3: TRIỂN KHAI HỆ THỐNG
+## CHƯƠNG III: THIẾT KẾ HỆ THỐNG GIAO TIẾP AN TOÀN CHO FLOWER (Trang 20–24)
 
-### 3.1. Kiến trúc hệ thống & Cấu trúc mã nguồn
-Hệ thống gồm 1 Flower Server và 2 Flower Clients huấn luyện mô hình `LogisticRegression` (`scikit-learn`) trên tập dữ liệu **Iris** (150 mẫu, 4 đặc trưng, 3 lớp), chia tập train bằng `StratifiedKFold` để đảm bảo mỗi client có đủ cả 3 lớp, tổng hợp bằng chiến lược **FedAvg**.
-
-- `certs/ca.cnf`, `certs/server.ext`, `certs/server_bad_san.ext`: File đặc tả cấu hình X.509v3.
-- `scripts/generate_certs.ps1` & `scripts/generate_certs.sh`: Tự động hóa quy trình sinh & kiểm chứng toàn bộ chứng chỉ.
-- `src/dataset.py`, `src/model.py`, `src/server.py`, `src/client.py`: Mã nguồn FL hỗ trợ bật/tắt `--tls`, tùy chọn đường dẫn `--cert`, `--key`, `--ca-cert`.
-- `scripts/run_security_tests.ps1`: Script tự động hóa kiểm thử bảo mật & đo hiệu năng.
-
-### 3.2. Quy trình tạo Root CA và cấp phát chứng chỉ bằng OpenSSL
-1. **Tạo Root CA (RSA 4096-bit, SHA-256, 10 năm):**
-   ```powershell
-   openssl genrsa -out certs/ca.key 4096
-   openssl req -x509 -new -nodes -key certs/ca.key -sha256 -days 3650 `
-     -config certs/ca.cnf -extensions v3_ca -out certs/ca.crt
-   ```
-2. **Tạo khóa riêng & CSR cho Flower Server (RSA 2048-bit):**
-   ```powershell
-   openssl genrsa -out certs/server.key 2048
-   openssl req -new -key certs/server.key -out certs/server.csr `
-     -subj "/C=VN/ST=HCM/L=ThuDuc/O=UIT-IE105/OU=FlowerServer/CN=localhost"
-   ```
-3. **Ký chứng chỉ Server với SAN & EKU (`certs/server.ext`):**
-   ```powershell
-   openssl x509 -req -in certs/server.csr -CA certs/ca.crt -CAkey certs/ca.key `
-     -CAcreateserial -out certs/server.crt -days 365 -sha256 -extfile certs/server.ext
-   ```
-4. **Tạo chứng chỉ phục vụ kiểm thử âm tính:**
-   - `fake_ca.crt`: CA độc lập giả mạo (kiểm thử chống chứng chỉ không tin cậy).
-   - `server_bad_san.crt`: Chứng chỉ do **chính Root CA thật ký**, nhưng `SAN = DNS:wrong-domain.local` (kiểm thử chống mạo danh tên miền).
-5. **Kiểm chứng PKI trước khi tích hợp:**
-   - `openssl verify -CAfile certs/ca.crt certs/server.crt` → **`certs/server.crt: OK`**.
-   - So sánh SHA-256 Public Key giữa `server.crt` và `server.key` → **trùng khớp hoàn toàn**.
-   - `openssl verify -CAfile certs/fake_ca.crt certs/server.crt` → **`error 20 at 0 depth lookup: unable to get local issuer certificate`** (từ chối đúng kỳ vọng).
-
-### 3.3. Tích hợp TLS vào Flower Server & Client và Quản lý khóa an toàn
-- **Phía Server (`src/server.py`):** Khi bật `--tls`, đọc 3 file dưới dạng bytes `(ca.crt, server.crt, server.key)` và truyền vào `fl.server.start_server(..., certificates=certificates)`.
-- **Phía Client (`src/client.py`):**
-  - Chế độ No-TLS: `fl.client.start_client(..., insecure=True)`.
-  - Chế độ TLS: đọc `ca.crt` truyền vào `root_certificates` kèm `insecure=False`. Bắt ngoại lệ `grpc.RpcError` để ghi nhận chính xác mã lỗi và nguyên nhân từ chối.
-- **Bảo vệ Private Key:** Khai báo `.gitignore` loại trừ `certs/*.key` và `certs/*.srl` nhằm tránh lộ khóa bí mật khi quản lý mã nguồn bằng Git.
+- **Kiến trúc tổng thể (Hình 2 — `fig1_architecture.png`):** 1 Flower Server + 2 Flower Clients huấn luyện `LogisticRegression` trên tập dữ liệu **Iris** (150 mẫu, 4 đặc trưng, 3 lớp), chia tập train bằng `StratifiedKFold`, giao tiếp gRPC/HTTP2 bọc TLS 1.3.
+- **Lược đồ bắt tay 1-RTT & xác thực (Hình 3 — `fig2_tls13_handshake.png`):** Client xác minh chuỗi tin cậy với `ca.crt`, kiểm tra `EKU = serverAuth` và đối chiếu `SAN` trước khi gửi tham số FL.
+- **Chính sách 4 bộ chứng chỉ OpenSSL (Bảng 9–10):**
+  1. `ca.crt` / `ca.key`: Root CA tin cậy nội bộ.
+  2. `server.crt` / `server.key`: Chứng chỉ hợp lệ cho Flower Server (`SAN = DNS:localhost, IP:127.0.0.1`).
+  3. `fake_ca.crt` / `fake_ca.key`: CA giả mạo độc lập (Test 2a).
+  4. `server_bad_san.crt` / `server_bad_san.key`: Do **Root CA thật ký** nhưng `SAN = DNS:wrong-domain.local` (Test 2c).
+- **Cơ chế chống hạ cấp & vệ sinh khóa bí mật:** Server `--tls` từ chối kết nối plaintext; `.gitignore` và trình đóng gói `scripts/package_submission.py` tự động loại trừ tuyệt đối `*.key`, `*.srl`, `*.csr`.
 
 ---
 
-## CHƯƠNG 4: THỰC NGHIỆM VÀ ĐÁNH GIÁ
+## CHƯƠNG IV: TRIỂN KHAI HỆ THỐNG VÀ THỰC NGHIỆM ĐÁNH GIÁ (Trang 25–35)
 
-### 4.1. Môi trường thử nghiệm
+### 4.1. Môi trường thực nghiệm (Bảng 12)
 | Thành phần | Phiên bản / Cấu hình thực tế |
 | :--- | :--- |
 | Hệ điều hành | Windows (64-bit) |
 | Python | 3.14.6 (`.venv`) |
 | Flower (`flwr`) | 1.46.0 |
 | gRPC (`grpcio`) | 1.86.0 |
-| ML Libraries | `scikit-learn 1.10.0`, `numpy 2.5.5` |
+| Thư viện ML | `scikit-learn 1.10.0`, `numpy 2.5.5` |
 | OpenSSL | OpenSSL 3.2.1 (30 Jan 2024) |
-| Công cụ phân tích gói tin | Wireshark + Npcap (`Adapter for loopback traffic capture`) |
+| Phân tích gói tin | Wireshark / TShark 5.0.0 + Npcap (`Adapter for loopback traffic capture`) |
 
-### 4.2. Kết quả Thực nghiệm 1 — Xác minh TLS 1.3 Handshake (`openssl s_client`)
-Chạy lệnh:
-```powershell
-echo Q | openssl s_client -connect 127.0.0.1:8080 -servername localhost -CAfile certs/ca.crt
-```
-**Kết quả ghi nhận thực tế (`evidence/test1_openssl_s_client.log`):**
-- Chuỗi chứng chỉ xác thực hợp lệ ở cả 2 cấp (`depth=1 CN=Flower-Root-CA`, `depth=0 CN=localhost`, `verify return:1`).
-- **Giao thức:** `TLSv1.3`
-- **Cipher Suite:** `TLS_CHACHA20_POLY1305_SHA256`
-- **Trao đổi khóa tạm (PFS):** `Server Temp Key: X25519, 253 bits`
-- **Chữ ký xác thực Server:** `Peer signature type: RSA-PSS`, `Peer signing digest: SHA256`
-- **Trạng thái xác minh:** **`Verification: OK`** và **`Verify return code: 0 (ok)`**
+### 4.2. Thực nghiệm 1 — Xác minh PKI & Bắt tay TLS 1.3 (`openssl s_client`) — Hình 4 (`fig3_openssl_pki.png`)
+- `openssl verify -CAfile certs/ca.crt certs/server.crt` → **`certs/server.crt: OK`**; SHA-256 Public Key khớp tuyệt đối giữa `server.crt` và `server.key`.
+- `openssl s_client -connect 127.0.0.1:8080 -servername localhost -CAfile certs/ca.crt`:
+  - Giao thức: **`TLSv1.3`**, Cipher Suite: **`TLS_CHACHA20_POLY1305_SHA256`**.
+  - Khóa tạm PFS: **`X25519, 253 bits`**; Chữ ký xác thực: **`RSA-PSS` + `SHA256`**.
+  - Kết quả: **`Verification: OK`**, **`Verify return code: 0 (ok)`**.
 
-*(Đính kèm ảnh chụp terminal thực thi lệnh `openssl s_client` và `openssl verify` vào báo cáo.)*
+### 4.3. Thực nghiệm 2 — 4 Kịch bản kiểm thử âm tính — Hình 5 (`fig4_negative_tests.png`)
+| Kịch bản | Cấu hình thử nghiệm | Kết quả thực tế (`evidence/`) | Đánh giá |
+| :--- | :--- | :--- | :---: |
+| **Test 2a – Sai CA tin cậy** | Server `--tls`, Client `--tls --ca-cert certs/fake_ca.crt` | `StatusCode.UNAVAILABLE`: `CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate` | **ĐẠT** |
+| **Test 2b – Thiếu CA tự ký** | Server `--tls`, Client `--tls --ca-cert none` | `StatusCode.UNAVAILABLE`: `CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate` | **ĐẠT** |
+| **Test 2c – Sai SAN** | Server `--tls --cert certs/server_bad_san.crt`, Client `127.0.0.1:8080` | `StatusCode.UNAVAILABLE`: `UNAUTHENTICATED: Hostname Verification Check failed.` | **ĐẠT** |
+| **Test 2d – Hạ cấp Plaintext** | Server `--tls`, Client No-TLS (`insecure=True`) | `StatusCode.UNAVAILABLE`: `End of TCP stream` | **ĐẠT** |
 
-### 4.3. Kết quả Thực nghiệm 2 — Kiểm thử âm tính (4 kịch bản chống giả mạo & hạ cấp)
+### 4.4. Thực nghiệm 3 — Phân tích gói tin Wireshark & Giải phẫu Byte — Hình 6 (`fig5_wireshark_comparison.png`) & Hình 7 (`fig8_pcap_traffic_stats.png`)
+- **No-TLS (`evidence/no_tls_capture.pcapng`):** Tổng **193 khung TCP (60.692 bytes)**. Giải mã HTTP/2 lộ rõ đường dẫn `/flwr.proto.FlowerService/Join`. Giải phẫu **Gói `#81` (175 bytes)** cho thấy nguyên văn chuỗi ASCII `CLIENT_0_SECRET_METRICS_DEMO` cùng số thực IEEE 754 `de dd dd dd dd dd ed 3f` (`accuracy = 0.9333333333333333`) xuất hiện rõ ở **6 gói tin**.
+- **TLS 1.3 (`evidence/tls_capture.pcapng`):** Tổng **202 khung TCP (68.020 bytes)** (tăng 9 gói / +7.328 bytes do bắt tay TLS 1.3 & chứng chỉ X.509v3). Bắt tay `Client Hello` → `Server Hello` → `Change Cipher Spec`, sau đó toàn bộ payload (như **Gói `#98`**, 214 bytes) là bản mã `TLSv1.3 Application Data` phân bố ngẫu nhiên. Tìm kiếm `CLIENT_0_SECRET_METRICS_DEMO` trả về **0 gói tin**.
 
-| Kịch bản | Cấu hình thử nghiệm | Kết quả thực tế (Log trong `evidence/`) | Đánh giá |
-| :--- | :--- | :--- | :--- |
-| **Test 2a – Sai CA tin cậy (MITM / Fake CA)** | Server `--tls` (`server.crt`), Client `--tls --ca-cert certs/fake_ca.crt` | Từ chối (`StatusCode.UNAVAILABLE`): `Tls handshake failed (TSI_PROTOCOL_FAILURE): ... CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate` | **ĐẠT** – Chống chứng chỉ không do CA tin cậy cấp |
-| **Test 2b – Thiếu CA tự ký (System Store)** | Server `--tls`, Client `--tls --ca-cert none` (`root_certificates=None, insecure=False`) | Từ chối (`StatusCode.UNAVAILABLE`): `CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate` | **ĐẠT** – Không tự động tin cậy chứng chỉ tự ký |
-| **Test 2c – Sai SAN / Hostname Mismatch** | Server `--tls --cert certs/server_bad_san.crt` (do Root CA thật ký, `SAN=wrong-domain.local`), Client kết nối `127.0.0.1:8080` | Từ chối (`StatusCode.UNAVAILABLE`): `Custom verification check failed with error: UNAUTHENTICATED: Hostname Verification Check failed.` | **ĐẠT** – Chống mạo danh tên miền/IP dù chứng chỉ do CA thật ký |
-| **Test 2d – Hạ cấp giao thức (Plaintext → TLS)** | Server `--tls`, Client chạy No-TLS (`insecure=True`) | Từ chối (`StatusCode.UNAVAILABLE`): `End of TCP stream` (Server ngắt kết nối ngay khi không thấy TLS ClientHello) | **ĐẠT** – Không chấp nhận kết nối không mã hóa |
-
-*(Đính kèm ảnh chụp log lỗi tương ứng từ `evidence/test2a_*.log` đến `evidence/test2d_*.log`.)*
-
-### 4.4. Kết quả Thực nghiệm 3 — Phân tích gói tin trên Wireshark (No-TLS vs TLS 1.3)
-- Bắt gói tin trên card **`Adapter for loopback traffic capture`**, bộ lọc `tcp.port == 8080`.
-- **Chế độ No-TLS (Baseline):**
-  - Giải mã giao thức *Decode As → HTTP2* cho thấy rõ đường dẫn gRPC (`/flwr.proto.FlowerService/Join`) và payload không mã hóa.
-  - Tìm kiếm chuỗi (`Ctrl+F` → String → Packet bytes) với từ khóa **`CLIENT_0_SECRET_METRICS_DEMO`** hiển thị nguyên văn trong dữ liệu gói tin → **chứng minh rủi ro nghe lén (Eavesdropping)**.
-- **Chế độ TLS 1.3:**
-  - Hiển thị rõ quy trình bắt tay **`TLSv1.3`**: `Client Hello` → `Server Hello` + `Change Cipher Spec`, theo sau là toàn bộ các gói **`Application Data`** đã được mã hóa (bao gồm cả chứng chỉ Server và toàn bộ trọng số/metrics huấn luyện FL).
-  - Tìm kiếm chuỗi **`CLIENT_0_SECRET_METRICS_DEMO`** trả về **0 gói tin** → **chứng minh đảm bảo tính bí mật (Confidentiality)**.
-
-*(Đính kèm 2 ảnh chụp màn hình Wireshark đặt cạnh nhau: No-TLS lộ chuỗi plaintext vs TLS 1.3 toàn bộ là `Application Data`.)*
-
-### 4.5. Kết quả Thực nghiệm 4 — Đánh giá hiệu năng & Độ chính xác (No-TLS vs TLS)
-Thực nghiệm chạy lặp lại **3 lần** cho mỗi chế độ (**5 rounds/lần**, **2 clients**, tập Iris) ghi nhận từ `evidence/test4_benchmark.txt`:
-
-| Lần chạy | Chế độ | Số vòng | Độ chính xác cuối (Accuracy) | Thời gian thực thi (s) |
+### 4.5. Thực nghiệm 4 — Benchmark Hiệu năng & Độ chính xác (3 lượt × 5 vòng) — Hình 8 (`fig6_benchmark_chart.png`)
+| Lần chạy | Chế độ | Số vòng | Accuracy cuối | Thời gian (s) |
 | :--- | :--- | :---: | :---: | :---: |
-| Run #1 | No-TLS | 5 | 93.33% | 4.2182 |
-| Run #1 | TLS | 5 | 93.33% | 4.0468 |
-| Run #2 | No-TLS | 5 | 93.33% | 4.0082 |
-| Run #2 | TLS | 5 | 93.33% | 3.9952 |
-| Run #3 | No-TLS | 5 | 93.33% | 3.9158 |
-| Run #3 | TLS | 5 | 93.33% | 3.8299 |
-| **Trung bình** | **No-TLS** | **5** | **93.33%** | **4.0474 s** |
-| **Trung bình** | **TLS** | **5** | **93.33%** | **3.9573 s** |
+| Run #1 | No-TLS / TLS | 5 | 93.33% / 93.33% | 4.2182 / 4.0468 |
+| Run #2 | No-TLS / TLS | 5 | 93.33% / 93.33% | 4.0082 / 3.9952 |
+| Run #3 | No-TLS / TLS | 5 | 93.33% / 93.33% | 3.9158 / 3.8299 |
+| **Trung bình** | **No-TLS vs TLS** | **5** | **93.33% vs 93.33%** | **4.0474 s vs 3.9573 s** |
 
-- **Nhận xét:**
-  1. **Độ chính xác (Accuracy):** Hoàn toàn giống nhau (**93.33%**) ở cả hai chế độ — lớp bảo mật TLS hoạt động trong suốt ở tầng vận chuyển, không ảnh hưởng tới thuật toán học máy.
-  2. **Chi phí thời gian (Overhead):** Chênh lệch trung bình là `-90.1 ms` (`-2.23%`), tức chi phí mã hóa TLS 1.3 (vài mili-giây cho bắt tay X25519 + mã hóa ChaCha20-Poly1305) **nhỏ hơn cả dao động tự nhiên của bộ lập lịch tiến trình hệ điều hành**. Do đó, bật TLS gần như **không gây suy giảm hiệu năng đáng kể** trong thực tế.
-
-### 4.6. Đánh giá ưu điểm, hạn chế và hướng phát triển
-- **Ưu điểm:**
-  - Bảo vệ toàn diện kênh truyền Client–Server theo chuẩn TLS 1.3 hiện đại (PFS với X25519, AEAD ChaCha20-Poly1305, X.509v3 đầy đủ SAN & EKU).
-  - Quy trình tạo chứng chỉ và kiểm thử được tự động hóa hoàn toàn, dễ tái lập.
-  - Chi phí hiệu năng không đáng kể.
-- **Hạn chế:**
-  - Mới triển khai **1-way TLS (Server-side TLS)**: Client xác thực được Server, nhưng Server chưa xác thực danh tính Client bằng chứng chỉ số.
-  - Chưa triển khai cơ chế thu hồi chứng chỉ (CRL / OCSP) và xoay vòng khóa định kỳ (Key Rotation).
-- **Hướng phát triển:**
-  1. Nâng cấp lên **Mutual TLS (mTLS)** (thông qua reverse proxy Envoy/Nginx hoặc tùy biến `grpc.ssl_server_credentials(..., require_client_auth=True)`) hoặc triển khai kiến trúc **`flower-superlink` / `flower-supernode` kết hợp SuperNode Authentication (ECDSA)** để xác thực 2 chiều.
-  2. Kết hợp thêm **Differential Privacy (DP)** và **Secure Aggregation (SecAgg)** để bảo vệ quyền riêng tư ở tầng dữ liệu/mô hình ngay cả khi Server bị xâm nhập (Honest-but-Curious Server).
+- **Kết luận hiệu năng:** Độ chính xác giữ nguyên **93.33%**; chênh lệch thời gian trung bình là `-90.1 ms` (`-2.23%`), nhỏ hơn dao động lập lịch tiến trình OS — bật TLS 1.3 hầu như không gây tổn thất hiệu năng.
 
 ---
 
-## CHƯƠNG 5: KẾT LUẬN & TÀI LIỆU THAM KHẢO
+## CHƯƠNG V: KẾT LUẬN & HƯỚNG PHÁT TRIỂN (Trang 36–37)
 
-### 5.1. Kết luận
-Đồ án đã hoàn thành mục tiêu thiết kế, triển khai và kiểm chứng giao tiếp an toàn cho hệ thống Học liên kết Flower bằng OpenSSL TLS 1.3. Các kết quả thực nghiệm (từ `openssl verify`, `openssl s_client`, 4 kịch bản kiểm thử từ chối chứng chỉ/hạ cấp, phân tích gói tin Wireshark đến đo hiệu năng) đã chứng minh giải pháp ngăn chặn hiệu quả nghe lén, giả mạo máy chủ và sửa đổi trên đường truyền với chi phí hiệu năng gần như bằng không.
-
-### 5.2. Tài liệu tham khảo
-1. Rescorla, E. (2018). *The Transport Layer Security (TLS) Protocol Version 1.3* (RFC 8446). IETF.
-2. Cooper, D. et al. (2008). *Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile* (RFC 5280). IETF.
-3. Flower Framework Documentation – *Enable TLS connections* & *Network Communication Reference*: https://flower.ai/docs/framework/how-to-enable-tls-connections.html
-4. OpenSSL Project Documentation (OpenSSL 3.2): https://docs.openssl.org/3.2/
-5. McMahan, B. et al. (2017). *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg), AISTATS.
+- Hoàn thành đầy đủ 4 mục tiêu đề ra và chứng minh bằng thực nghiệm định lượng + bắt gói tin thực tế.
+- **Lộ trình phát triển (Hình 9 — `fig9_security_roadmap.png`):**
+  1. Nâng cấp **Mutual TLS (mTLS)** hoặc **Flower SuperNode Authentication (ECDSA)** để xác thực hai chiều Client–Server.
+  2. Bổ sung **CRL/OCSP** và tự động xoay vòng chứng chỉ ngắn hạn.
+  3. Kết hợp **Differential Privacy (DP)** và **Secure Aggregation (SecAgg)** để bảo vệ quyền riêng tư ở tầng mô hình trước máy chủ "trung thực nhưng tò mò" (Honest-but-Curious).
 
 ---
 
-## PHỤ LỤC: CÂU HỎI PHẢN BIỆN THƯỜNG GẶP KHI BẢO VỆ ĐỒ ÁN
+## CÂU HỎI PHẢN BIỆN THƯỜNG GẶP KHI BẢO VỆ ĐỒ ÁN (Q&A)
 
 1. **Tại sao bắt buộc phải có `SAN` (Subject Alternative Name) trong `server.crt` dù đã điền `CN=localhost`?**
    - *Trả lời:* Theo RFC 2818/6125 và chuẩn TLS hiện đại (gRPC/BoringSSL, trình duyệt), trường `CN` đã bị loại bỏ cho việc khớp tên miền. Minh chứng trực tiếp ở **Test 2c**: dù `server_bad_san.crt` được ký bởi chính Root CA thật, gRPC vẫn báo `Hostname Verification Check failed` khi `SAN` không khớp `127.0.0.1` / `localhost`.

@@ -7,7 +7,7 @@
   2. Võ Đình Tân — MSSV: `24521588` (Thành viên)
   3. Châu Phước Thọ — MSSV: `24521714` (Thành viên)
   4. Trần Minh Thuận — MSSV: `24521746` (Thành viên)
-- **Công nghệ:** Python, Flower (`flwr`), `scikit-learn`, OpenSSL 3.x (X.509v3 PKI), TLS 1.3, Wireshark (Npcap Loopback)
+- **Công nghệ:** Python `3.14.6`, Flower (`flwr 1.46.0`), `grpcio 1.86.0`, `scikit-learn 1.10.0`, `numpy 2.5.5`, OpenSSL `3.2.1` (X.509v3 PKI), TLS 1.3, Wireshark/TShark `5.0.0` (Npcap Loopback)
 - **Kiến trúc bảo mật:** Server-side TLS (1-way TLS) trên gRPC/HTTP2 với Hạ tầng khóa công khai tự ký (Self-signed Root CA, RSA 4096/2048, SHA-256, SAN, EKU `serverAuth`)
 
 ![Kiến trúc hệ thống giao tiếp an toàn trong Flower với OpenSSL TLS 1.3](evidence/figures/fig1_architecture.png)
@@ -18,12 +18,12 @@
 
 | Hạng mục | Tệp tin trong Repo | Mô tả |
 |---|---|---|
-| **Báo cáo Word (UIT)** | [`Bao_Cao_Do_An_IE105_Flower_OpenSSL_TLS.docx`](Bao_Cao_Do_An_IE105_Flower_OpenSSL_TLS.docx) | Báo cáo đồ án hoàn chỉnh (16 trang, chuẩn mẫu UIT). |
-| **Slide thuyết trình** | [`Slide_Bao_Cao_IE105_Flower_OpenSSL_TLS.pptx`](Slide_Bao_Cao_IE105_Flower_OpenSSL_TLS.pptx) | 12 slide 16:9 kèm Presenter Notes chi tiết dưới mỗi slide. |
+| **Báo cáo Word (UIT)** | [`Bao_Cao_Do_An_IE105_Flower_OpenSSL_TLS.docx`](Bao_Cao_Do_An_IE105_Flower_OpenSSL_TLS.docx) | Báo cáo đồ án hoàn chỉnh (**50 trang**, ~21.700 từ, 0 trang trống, chuẩn mẫu UIT, 5 chương + 12 tài liệu tham khảo IEEE + 3 phụ lục thực tế, 9 hình 300 DPI, 17 bảng biểu, Mục lục tự động). |
+| **Slide thuyết trình** | [`Slide_Bao_Cao_IE105_Flower_OpenSSL_TLS.pptx`](Slide_Bao_Cao_IE105_Flower_OpenSSL_TLS.pptx) | 12 slide 16:9 kèm Presenter Notes chi tiết dưới mỗi slide (chia 2 người thuyết trình Thịnh & Tân). |
 | **Kịch bản thuyết trình PDF** | [`Kich_Ban_Thuyet_Trinh_Nhom10_IE105.pdf`](Kich_Ban_Thuyet_Trinh_Nhom10_IE105.pdf) | Bản cầm tay 12 trang (ảnh slide + lời dẫn + gợi ý Q&A). |
-| **Video Demo (1080p)** | [`Demo_IE105_Nhom10_Flower_OpenSSL_TLS.mp4`](Demo_IE105_Nhom10_Flower_OpenSSL_TLS.mp4) | Video demo thực nghiệm có thuyết minh tiếng Việt & phụ đề. |
+| **Video Demo (1080p)** | [`Demo_IE105_Nhom10_Flower_OpenSSL_TLS.mp4`](Demo_IE105_Nhom10_Flower_OpenSSL_TLS.mp4) | Video demo thực nghiệm Full HD 1080p có thuyết minh tiếng Việt & phụ đề. |
 | **Dataset (CSV)** | [`dataset/`](dataset/) | Tập dữ liệu Iris xuất CSV (`full`, `client0`, `client1`, `test`). |
-| **Bằng chứng & Wireshark** | [`evidence/`](evidence/) | Log kiểm thử + 2 file bắt gói thật (`no_tls_capture.pcapng`, `tls_capture.pcapng`) + 6 biểu đồ/hình minh chứng. |
+| **Bằng chứng & Wireshark** | [`evidence/`](evidence/) | Log kiểm thử + 2 file bắt gói thật (`no_tls_capture.pcapng`, `tls_capture.pcapng`) + **9 biểu đồ/hình minh chứng 300 DPI**. |
 
 ---
 
@@ -31,25 +31,28 @@
 
 ```text
 D:\IE105\
-├── .gitignore                  # Loại trừ *.key, *.srl, .venv/, __pycache__/
+├── .gitignore                  # Loại trừ *.key, *.srl, *.csr, .venv/, __pycache__/
 ├── requirements.txt            # Thư viện Python (flwr, scikit-learn, numpy)
-├── certs/                      # Cấu hình X.509v3, khóa & chứng chỉ sinh từ OpenSSL
+├── certs/                      # Cấu hình X.509v3 & chứng chỉ công khai sinh từ OpenSSL
 │   ├── ca.cnf                  # Cấu hình Root CA (CA:TRUE, pathlen:0, keyCertSign)
 │   ├── server.ext              # Extension Server chuẩn (SAN: localhost/127.0.0.1 + serverAuth)
 │   ├── server_bad_san.ext      # Extension sai SAN (DNS:wrong-domain.local) để kiểm thử âm tính
-│   └── *.crt / *.key / *.csr   # Sinh tự động bởi scripts/generate_certs.ps1
+│   └── *.crt                   # Chứng chỉ công khai (khóa *.key sinh cục bộ, KHÔNG commit)
 ├── scripts/
 │   ├── generate_certs.ps1      # Sinh & kiểm chứng toàn bộ chứng chỉ (Windows PowerShell)
 │   ├── generate_certs.sh       # Script tương đương cho Git Bash / Linux / macOS
-│   └── run_security_tests.ps1  # Tự động chạy bộ kiểm thử bảo mật & benchmark No-TLS vs TLS
+│   ├── run_security_tests.ps1  # Tự động chạy bộ kiểm thử bảo mật & benchmark No-TLS vs TLS
+│   ├── build_report_docx.py    # Bộ tổng hợp báo cáo Word 50 trang chuẩn mẫu UIT
+│   ├── report_sections/        # 7 module nội dung báo cáo (front_matter, ch1..ch5, doc_helpers)
+│   └── package_submission.py   # Tự động đóng gói NOP_BAI/ & kiểm duyệt 0 khóa bí mật
 ├── src/
 │   ├── dataset.py              # Chia tập Iris theo StratifiedKFold cho các client
 │   ├── model.py                # Khởi tạo & đồng bộ tham số LogisticRegression
 │   ├── server.py               # Flower Server (hỗ trợ --tls, --cert, --key, --ca-cert)
 │   └── client.py               # Flower Client (hỗ trợ --tls, --ca-cert, --client-id)
 ├── dataset/                    # Tập dữ liệu Iris xuất CSV (full, client0, client1, test)
-├── evidence/                   # Lưu log kiểm thử, 2 file .pcapng thật & 6 hình minh chứng
-└── REPORT_OUTLINE.md           # Đề cương chi tiết nội dung học thuật của đồ án
+├── evidence/                   # Lưu log kiểm thử, 2 file .pcapng thật & 9 hình minh chứng
+└── REPORT_OUTLINE.md           # Đề cương & bản đồ chi tiết báo cáo 50 trang + Q&A bảo vệ
 ```
 
 ---
@@ -146,8 +149,8 @@ Kết quả chi tiết được lưu tự động trong thư mục `evidence/`:
    - Nhấn `Ctrl+F` → chọn **String** + **Packet bytes** → tìm `CLIENT_0_SECRET_METRICS_DEMO` → thấy hiển thị nguyên văn (**plaintext**).
 4. **Chế độ TLS:**
    - Xóa capture cũ, chạy Server & 2 Clients với `--tls`.
-    - Quan sát các gói `TLSv1.3`: `Client Hello` → `Server Hello` + `Change Cipher Spec` → toàn bộ dữ liệu (bao gồm cả chứng chỉ và trọng số FL) đều là **`Application Data`** đã mã hóa.
-    - Tìm chuỗi `CLIENT_0_SECRET_METRICS_DEMO` → **0 kết quả**.
+   - Quan sát các gói `TLSv1.3`: `Client Hello` → `Server Hello` + `Change Cipher Spec` → toàn bộ dữ liệu (bao gồm cả chứng chỉ và trọng số FL) đều là **`Application Data`** đã mã hóa.
+   - Tìm chuỗi `CLIENT_0_SECRET_METRICS_DEMO` → **0 kết quả**.
 
 ---
 
@@ -155,6 +158,9 @@ Kết quả chi tiết được lưu tự động trong thư mục `evidence/`:
 
 ### Đối chứng gói tin thực tế trên Wireshark / TShark 5.0.0 (No-TLS vs TLS 1.3)
 ![So sánh Wireshark No-TLS vs TLS 1.3](evidence/figures/fig5_wireshark_comparison.png)
+
+### Thống kê lưu lượng gói tin thực tế (`io,phs` & phân bố kích thước khung)
+![Thống kê lưu lượng gói tin thực tế](evidence/figures/fig8_pcap_traffic_stats.png)
 
 ### So sánh hiệu năng & Độ chính xác mô hình (3 lượt × 5 vòng FedAvg)
 ![Benchmark hiệu năng và độ chính xác](evidence/figures/fig6_benchmark_chart.png)
